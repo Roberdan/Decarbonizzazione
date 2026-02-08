@@ -2,7 +2,7 @@
 
 use egui::{Context, TopBottomPanel, CentralPanel, menu};
 use crate::widgets::{TimeSeriesChart, TimeSeries};
-use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart, LauncherPanel};
+use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart, LauncherPanel, MetricsDashboard};
 use decarb_core::{Scenario, SimulationConfig, TimeHorizon, EnergySystem, EnergySource};
 
 /// Active view in the application
@@ -12,6 +12,7 @@ enum AppView {
     ScenarioComparison,
     EnergyMix,
     Launcher,
+    Metrics,
 }
 
 /// Main application state
@@ -22,6 +23,7 @@ pub struct DecarbApp {
     comparison_panel: ComparisonPanel,
     energy_mix_chart: EnergyMixChart,
     launcher_panel: LauncherPanel,
+    metrics_dashboard: MetricsDashboard,
     active_view: AppView,
 }
 
@@ -123,6 +125,9 @@ impl Default for DecarbApp {
         };
         launcher_panel.add_scenario(scenario2);
 
+        // Create metrics dashboard with demo data
+        let metrics_dashboard = MetricsDashboard::new();
+
         Self {
             status_message: "Ready".to_string(),
             dark_theme: true,
@@ -130,6 +135,7 @@ impl Default for DecarbApp {
             comparison_panel,
             energy_mix_chart: energy_mix,
             launcher_panel,
+            metrics_dashboard,
             active_view: AppView::Dashboard,
         }
     }
@@ -189,6 +195,10 @@ impl DecarbApp {
                     if ui.button("Simulation Launcher").clicked() {
                         self.active_view = AppView::Launcher;
                         self.set_status("Simulation launcher view".to_string());
+                    }
+                    if ui.button("Metrics Dashboard").clicked() {
+                        self.active_view = AppView::Metrics;
+                        self.set_status("Metrics dashboard view".to_string());
                     }
                     ui.separator();
                     if ui.button("Reset View").clicked() {
@@ -251,6 +261,10 @@ impl DecarbApp {
                 AppView::Launcher => {
                     // Render launcher panel
                     self.launcher_panel.ui(ui);
+                },
+                AppView::Metrics => {
+                    // Render metrics dashboard
+                    self.metrics_dashboard.ui(ui);
                 },
             }
         });

@@ -7,11 +7,13 @@ pub mod comparison;
 pub mod energy_mix;
 pub mod launcher;
 pub mod progress;
+pub mod metrics_dashboard;
 
 pub use comparison::ComparisonPanel;
 pub use energy_mix::EnergyMixChart;
 pub use launcher::{LauncherPanel, SimulationProgress};
 pub use progress::{ProgressPanel, SimulationMetrics};
+pub use metrics_dashboard::{MetricsDashboard, OTelMetrics, TimeRange};
 
 #[cfg(test)]
 mod tests {

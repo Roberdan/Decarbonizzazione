@@ -9,7 +9,7 @@ pub mod panels;
 
 pub use app::DecarbApp;
 pub use widgets::TimeSeriesChart;
-pub use panels::{ComparisonPanel, EnergyMixChart};
+pub use panels::{ComparisonPanel, EnergyMixChart, MetricsDashboard, OTelMetrics, TimeRange};
 
 #[cfg(test)]
 mod tests {
