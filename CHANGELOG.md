@@ -70,3 +70,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Testing**: Integration tests with sample scenarios
 - **Build**: Justfile for task automation, GitHub Actions for CI
 
+---
+
+### W2-Visualization - Native Desktop App + Metrics Dashboard
+
+#### Added
+
+- **T2-01**: Created `decarb-viz` crate with egui/wgpu desktop app scaffold
+  - Native cross-platform UI with `egui` (immediate mode GUI)
+  - GPU-accelerated rendering via `wgpu`
+  - Multi-panel layout with tabs for different views
+  - State management for UI components
+
+- **T2-02**: Implemented time series chart widget with `egui_plot`
+  - Interactive line charts for energy production/consumption
+  - Zoom and pan capabilities
+  - Legend with color coding for different energy sources
+  - Configurable axes and grid
+
+- **T2-03**: Added scenario comparison panel with energy mix charts
+  - Side-by-side comparison of multiple scenarios
+  - Stacked area charts for energy source breakdown
+  - Real-time scenario loading and rendering
+  - Interactive tooltips showing detailed values
+
+- **T2-04**: Implemented simulation launcher and progress panels
+  - UI controls for scenario selection and simulation parameters
+  - Real-time progress tracking with progress bars
+  - Integration with `decarb-engine` orchestrator
+  - Async simulation execution to keep UI responsive
+
+- **T2-05**: Implemented Prometheus metrics exporter in `decarb-telemetry`
+  - `PrometheusExporter` struct for metrics collection
+  - Support for counters, gauges, and histograms
+  - HTTP endpoint for Prometheus scraping
+  - Integration with existing OpenTelemetry spans
+
+- **T2-06**: Added metrics dashboard panel with OpenTelemetry live metrics
+  - Real-time display of simulation performance metrics
+  - CPU, memory, and execution time visualizations
+  - Integration with Jaeger traces for distributed tracing
+  - Live updates via OpenTelemetry SDK
+
+- **T2-07**: Added latency benchmarks for time series rendering
+  - Criterion-based performance tests for chart rendering
+  - Benchmarks for various data sizes (100, 1000, 10000 points)
+  - Baseline performance metrics for regression testing
+  - Optimization targets documented
+
+#### Technical Decisions
+
+- **UI Framework**: egui for immediate mode GUI with excellent Rust integration
+- **Graphics**: wgpu for cross-platform GPU acceleration
+- **Charting**: egui_plot for interactive data visualization
+- **Metrics**: Prometheus format for industry-standard monitoring
+- **Performance**: Benchmarks with Criterion for regression prevention
+
