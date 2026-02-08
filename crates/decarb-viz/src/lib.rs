@@ -5,9 +5,11 @@
 
 pub mod app;
 pub mod widgets;
+pub mod panels;
 
 pub use app::DecarbApp;
 pub use widgets::TimeSeriesChart;
+pub use panels::{ComparisonPanel, EnergyMixChart};
 
 #[cfg(test)]
 mod tests {

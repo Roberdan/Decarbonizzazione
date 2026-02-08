@@ -2,12 +2,24 @@
 
 use egui::{Context, TopBottomPanel, CentralPanel, menu};
 use crate::widgets::{TimeSeriesChart, TimeSeries};
+use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart};
+
+/// Active view in the application
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AppView {
+    Dashboard,
+    ScenarioComparison,
+    EnergyMix,
+}
 
 /// Main application state
 pub struct DecarbApp {
     status_message: String,
     dark_theme: bool,
     demo_chart: TimeSeriesChart,
+    comparison_panel: ComparisonPanel,
+    energy_mix_chart: EnergyMixChart,
+    active_view: AppView,
 }
 
 impl Default for DecarbApp {
@@ -33,10 +45,39 @@ impl Default for DecarbApp {
         }
         chart.add_series(renewables);
 
+        // Create demo comparison panel with sample scenarios
+        let mut comparison_panel = ComparisonPanel::new();
+        
+        // Scenario A: Baseline
+        let mut emissions_a = Vec::new();
+        for year in 0..10 {
+            emissions_a.push(1000.0 - (year as f64 * 50.0));
+        }
+        comparison_panel.add_scenario(ScenarioData::new("Baseline", emissions_a));
+        
+        // Scenario B: Aggressive Reduction
+        let mut emissions_b = Vec::new();
+        for year in 0..10 {
+            emissions_b.push(1000.0 - (year as f64 * 80.0));
+        }
+        comparison_panel.add_scenario(ScenarioData::new("Aggressive", emissions_b));
+
+        // Create demo energy mix chart
+        let mut energy_mix = EnergyMixChart::new("2030 Energy Mix Projection");
+        energy_mix.add_source("Solar", 350.0);
+        energy_mix.add_source("Wind", 280.0);
+        energy_mix.add_source("Hydro", 150.0);
+        energy_mix.add_source("Nuclear", 120.0);
+        energy_mix.add_source("Natural Gas", 80.0);
+        energy_mix.add_source("Coal", 20.0);
+
         Self {
             status_message: "Ready".to_string(),
             dark_theme: true,
             demo_chart: chart,
+            comparison_panel,
+            energy_mix_chart: energy_mix,
+            active_view: AppView::Dashboard,
         }
     }
 }
@@ -80,6 +121,19 @@ impl DecarbApp {
                 });
 
                 ui.menu_button("View", |ui| {
+                    if ui.button("Dashboard").clicked() {
+                        self.active_view = AppView::Dashboard;
+                        self.set_status("Dashboard view".to_string());
+                    }
+                    if ui.button("Scenario Comparison").clicked() {
+                        self.active_view = AppView::ScenarioComparison;
+                        self.set_status("Scenario comparison view".to_string());
+                    }
+                    if ui.button("Energy Mix").clicked() {
+                        self.active_view = AppView::EnergyMix;
+                        self.set_status("Energy mix view".to_string());
+                    }
+                    ui.separator();
                     if ui.button("Reset View").clicked() {
                         self.set_status("View reset".to_string());
                     }
@@ -114,18 +168,30 @@ impl DecarbApp {
     }
 
     /// Render the main canvas area
-    fn render_canvas(&self, ctx: &Context) {
+    fn render_canvas(&mut self, ctx: &Context) {
         CentralPanel::default().show(ctx, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.heading("DecarbPlatform Visualization");
-                ui.add_space(20.0);
-            });
-            
-            ui.separator();
-            ui.add_space(10.0);
-            
-            // Render the time series chart widget
-            self.demo_chart.ui(ui);
+            match self.active_view {
+                AppView::Dashboard => {
+                    ui.vertical_centered(|ui| {
+                        ui.heading("DecarbPlatform Visualization");
+                        ui.add_space(20.0);
+                    });
+                    
+                    ui.separator();
+                    ui.add_space(10.0);
+                    
+                    // Render the time series chart widget
+                    self.demo_chart.ui(ui);
+                },
+                AppView::ScenarioComparison => {
+                    // Render comparison panel
+                    self.comparison_panel.ui(ui);
+                },
+                AppView::EnergyMix => {
+                    // Render energy mix chart
+                    self.energy_mix_chart.ui(ui);
+                },
+            }
         });
     }
 }
