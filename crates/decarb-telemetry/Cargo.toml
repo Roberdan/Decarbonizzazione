@@ -17,6 +17,9 @@ opentelemetry-semantic-conventions = "0.27"
 opentelemetry-stdout = { version = "0.27", features = ["trace", "metrics"] }
 tonic = "0.12"
 tokio = { version = "1.41", features = ["rt", "macros"] }
+axum = "0.7"
+tower = "0.4"
 
 [dev-dependencies]
 tokio = { version = "1.41", features = ["macros", "rt-multi-thread"] }
+tower = "0.4"

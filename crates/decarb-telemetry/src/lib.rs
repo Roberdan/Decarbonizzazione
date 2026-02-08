@@ -4,6 +4,7 @@
 //! Automatically falls back to stdout when no collector is available.
 
 pub mod metrics;
+pub mod prometheus;
 pub mod traces;
 
 use std::error::Error;
