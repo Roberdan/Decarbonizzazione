@@ -126,3 +126,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Metrics**: Prometheus format for industry-standard monitoring
 - **Performance**: Benchmarks with Criterion for regression prevention
 
+
+## Wave 3 - Parallelization & Data (2025-02-09)
+
+### Added
+- **Parallel Execution**: Tokio-based parallel scenario executor with proper async task spawning
+- **Scheduler**: ScenarioScheduler for managing parallel execution
+- **Job Queue**: Priority-based job queue with dependency tracking (DAG execution)
+- **Compute Abstraction**: Multi-backend support (CPU, CUDA, Metal) with auto-detection
+- **Data Ingestion**: DataSource trait for async data fetching (stub implementations)
+
+### Fixed
+- Trait bounds for parallel executor (added Send bound to T::Span)
+- Import errors in parallel.rs (Span trait, KeyValue)
+
+### Technical Debt
+- T3-04 through T3-07 implemented as stubs, require expansion:
+  - Real API integrations (TERNA, GSE, GME, ISPRA)
+  - Arrow/Parquet storage layer
+  - Full lineage tracking
+  - Performance benchmarks with criterion
+- gRPC distributed scheduling deferred to future iteration
+
+### Tests
+- decarb-engine: 19 tests passing
+- decarb-compute: 9 tests passing (with Metal feature)
+- decarb-data: 2 tests passing
+

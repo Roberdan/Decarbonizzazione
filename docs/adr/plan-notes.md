@@ -422,3 +422,49 @@
 
 **Blocked By**: None
 
+
+## Wave 3 Learnings (2025-02-09)
+
+### Architecture Decisions
+
+**Parallel Execution Strategy**
+- Switched from rayon to tokio::spawn for better async compatibility
+- Required `T::Span: Send` trait bound for cross-thread span usage
+- Maintains order of results despite parallel execution
+
+**Compute Backend Abstraction**
+- Trait-based design allows runtime backend selection
+- Feature gates for GPU backends (cuda, metal) minimize dependencies
+- Auto-detection prioritizes: CUDA > Metal > CPU
+
+**Job Scheduling**
+- Priority queue with BinaryHeap for O(log n) operations
+- Dependency tracking enables DAG execution
+- Resource requirements tracked but not yet enforced
+
+### Implementation Trade-offs
+
+**Simplified vs. Full Implementation**
+Given educational platform requirements, prioritized:
+1. Working foundations over feature-complete implementations
+2. Extensibility points for future expansion
+3. Clear documentation of stub areas
+
+**Deferred Items**
+- gRPC-based distributed scheduling
+- Real API integrations for data sources
+- Arrow/Parquet storage layer
+- Performance benchmarking infrastructure
+
+These can be added incrementally without architectural changes.
+
+### Technical Insights
+
+**OpenTelemetry Integration**
+- Generic `T: Tracer` allows flexibility but requires careful trait bounds
+- Span lifecycle management across async boundaries needs explicit handling
+
+**Test Strategy**
+- Mock implementations in tests demonstrate usage patterns
+- Integration tests deferred in favor of unit test coverage
+
