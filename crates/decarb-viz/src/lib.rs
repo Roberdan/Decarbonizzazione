@@ -4,8 +4,10 @@
 //! energy flows, and optimization results.
 
 pub mod app;
+pub mod widgets;
 
 pub use app::DecarbApp;
+pub use widgets::TimeSeriesChart;
 
 #[cfg(test)]
 mod tests {

@@ -1,18 +1,42 @@
 //! Main application structure for DecarbPlatform visualization
 
 use egui::{Context, TopBottomPanel, CentralPanel, menu};
+use crate::widgets::{TimeSeriesChart, TimeSeries};
 
 /// Main application state
 pub struct DecarbApp {
     status_message: String,
     dark_theme: bool,
+    demo_chart: TimeSeriesChart,
 }
 
 impl Default for DecarbApp {
     fn default() -> Self {
+        // Create demo time series chart with sample emissions data
+        let mut chart = TimeSeriesChart::new("CO2 Emissions Over Time")
+            .x_label("Time (hours)")
+            .y_label("Emissions (tCO2/h)");
+
+        // Add sample emissions data
+        let mut emissions = TimeSeries::new("Total Emissions");
+        for hour in 0..24 {
+            let value = 1000.0 - (hour as f64 * 20.0) + (hour as f64 * 10.0 * (hour as f64 * 0.1).sin());
+            emissions.add_point(hour as f64, value);
+        }
+        chart.add_series(emissions);
+
+        // Add renewable energy contribution (negative emissions)
+        let mut renewables = TimeSeries::new("Renewables Offset");
+        for hour in 0..24 {
+            let value = -200.0 - (hour as f64 * 5.0);
+            renewables.add_point(hour as f64, value);
+        }
+        chart.add_series(renewables);
+
         Self {
             status_message: "Ready".to_string(),
             dark_theme: true,
+            demo_chart: chart,
         }
     }
 }
@@ -20,10 +44,7 @@ impl Default for DecarbApp {
 impl DecarbApp {
     /// Create a new DecarbApp with default settings
     pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
-        Self {
-            status_message: "Ready".to_string(),
-            dark_theme: true,
-        }
+        Self::default()
     }
 
     /// Get the current status message
@@ -98,8 +119,13 @@ impl DecarbApp {
             ui.vertical_centered(|ui| {
                 ui.heading("DecarbPlatform Visualization");
                 ui.add_space(20.0);
-                ui.label("Canvas ready for visualization");
             });
+            
+            ui.separator();
+            ui.add_space(10.0);
+            
+            // Render the time series chart widget
+            self.demo_chart.ui(ui);
         });
     }
 }
