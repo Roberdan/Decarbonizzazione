@@ -1,0 +1,13 @@
+[package]
+name = "decarb-py"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+decarb-core = { path = "../decarb-core" }
