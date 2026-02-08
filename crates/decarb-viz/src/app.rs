@@ -2,7 +2,8 @@
 
 use egui::{Context, TopBottomPanel, CentralPanel, menu};
 use crate::widgets::{TimeSeriesChart, TimeSeries};
-use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart};
+use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart, LauncherPanel};
+use decarb_core::{Scenario, SimulationConfig, TimeHorizon, EnergySystem, EnergySource};
 
 /// Active view in the application
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -10,6 +11,7 @@ enum AppView {
     Dashboard,
     ScenarioComparison,
     EnergyMix,
+    Launcher,
 }
 
 /// Main application state
@@ -19,6 +21,7 @@ pub struct DecarbApp {
     demo_chart: TimeSeriesChart,
     comparison_panel: ComparisonPanel,
     energy_mix_chart: EnergyMixChart,
+    launcher_panel: LauncherPanel,
     active_view: AppView,
 }
 
@@ -71,12 +74,62 @@ impl Default for DecarbApp {
         energy_mix.add_source("Natural Gas", 80.0);
         energy_mix.add_source("Coal", 20.0);
 
+        // Create launcher panel with demo scenarios
+        let mut launcher_panel = LauncherPanel::new();
+        
+        // Add demo scenario 1: Baseline
+        let scenario1 = Scenario {
+            id: "baseline".to_string(),
+            name: "Baseline 2050".to_string(),
+            description: "Business as usual scenario".to_string(),
+            time_horizon: TimeHorizon {
+                start_year: 2024,
+                end_year: 2050,
+                time_step_hours: 8760,
+            },
+            energy_system: EnergySystem {
+                name: "EU Grid".to_string(),
+                sources: vec![EnergySource::Solar, EnergySource::Wind, EnergySource::Coal],
+                emission_factors: vec![],
+            },
+            config: SimulationConfig {
+                solver: "cbc".to_string(),
+                optimize_emissions: true,
+                optimize_costs: true,
+            },
+        };
+        launcher_panel.add_scenario(scenario1);
+        
+        // Add demo scenario 2: Net Zero
+        let scenario2 = Scenario {
+            id: "netzero".to_string(),
+            name: "Net Zero 2050".to_string(),
+            description: "Aggressive decarbonization scenario".to_string(),
+            time_horizon: TimeHorizon {
+                start_year: 2024,
+                end_year: 2050,
+                time_step_hours: 8760,
+            },
+            energy_system: EnergySystem {
+                name: "Renewable Grid".to_string(),
+                sources: vec![EnergySource::Solar, EnergySource::Wind],
+                emission_factors: vec![],
+            },
+            config: SimulationConfig {
+                solver: "cbc".to_string(),
+                optimize_emissions: true,
+                optimize_costs: false,
+            },
+        };
+        launcher_panel.add_scenario(scenario2);
+
         Self {
             status_message: "Ready".to_string(),
             dark_theme: true,
             demo_chart: chart,
             comparison_panel,
             energy_mix_chart: energy_mix,
+            launcher_panel,
             active_view: AppView::Dashboard,
         }
     }
@@ -132,6 +185,10 @@ impl DecarbApp {
                     if ui.button("Energy Mix").clicked() {
                         self.active_view = AppView::EnergyMix;
                         self.set_status("Energy mix view".to_string());
+                    }
+                    if ui.button("Simulation Launcher").clicked() {
+                        self.active_view = AppView::Launcher;
+                        self.set_status("Simulation launcher view".to_string());
                     }
                     ui.separator();
                     if ui.button("Reset View").clicked() {
@@ -190,6 +247,10 @@ impl DecarbApp {
                 AppView::EnergyMix => {
                     // Render energy mix chart
                     self.energy_mix_chart.ui(ui);
+                },
+                AppView::Launcher => {
+                    // Render launcher panel
+                    self.launcher_panel.ui(ui);
                 },
             }
         });

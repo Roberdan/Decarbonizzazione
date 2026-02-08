@@ -5,9 +5,13 @@
 
 pub mod comparison;
 pub mod energy_mix;
+pub mod launcher;
+pub mod progress;
 
 pub use comparison::ComparisonPanel;
 pub use energy_mix::EnergyMixChart;
+pub use launcher::{LauncherPanel, SimulationProgress};
+pub use progress::{ProgressPanel, SimulationMetrics};
 
 #[cfg(test)]
 mod tests {
