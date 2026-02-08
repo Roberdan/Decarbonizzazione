@@ -1237,6 +1237,7 @@ dependencies = [
  "decarb-core",
  "opentelemetry 0.21.0",
  "opentelemetry_sdk 0.21.2",
+ "rayon",
  "serde_json",
  "tokio",
  "tracing",
