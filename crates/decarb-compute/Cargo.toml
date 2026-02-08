@@ -9,3 +9,12 @@ repository.workspace = true
 [dependencies]
 decarb-core = { path = "../decarb-core" }
 tokio = { workspace = true }
+thiserror = "2.0"
+
+# GPU backends (feature-gated)
+metal = { version = "0.29", optional = true }
+
+[features]
+default = []
+cuda = []
+metal = ["dep:metal"]
