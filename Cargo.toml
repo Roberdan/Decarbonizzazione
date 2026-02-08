@@ -9,6 +9,7 @@ members = [
     "crates/decarb-viz",
     "crates/decarb-telemetry",
     "crates/decarb-py",
+    "crates/decarb-cli",
 ]
 
 [workspace.package]
