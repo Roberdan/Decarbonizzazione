@@ -1,0 +1,192 @@
+{
+  "objective": "Piattaforma scalabile, sicura, compliant per simulazione scenari di decarbonizzazione del sistema energetico nazionale italiano, ibrida cloud (Azure CUDA/NVIDIA) e locale (EXO su Mac via Thunderbolt), con OEMOF wrappato, Rust core engine, visualizzazione nativa real-time, stage & gate per studenti, telemetria OpenTelemetry",
+  "user_request": "voglio creare una piattaforma scalabile, sicura, compliant per la simulazione di scenari di decarbonizzazione del sistema energetico nazionale italiano. Deve essere in grado di girare sia nel cloud su architettura CUDA/NVidia sia in locale con EXO su Mac via thunderbolt e modelli locali open source. Il sistema che usiamo ora per i nostri modelli si chiama OEMOF. Voglio anche un sistema professionale di simulazione/visualizzazione su macchina locale con, fondamentale, bassissima latenza. Come linguaggio vorrei RUST per performance eccezionali e mix di python. Fondamentale la parallelizzazione e la capacita' di fare tante simulazioni in parallelo. Voglio un sistema di stage & gate per cui i miei studenti devono proporre scenari con potenziale prima di accedere a risorse preziose (cloud, gpu etc) e voglio una stima dei costi per ogni simulazione. Voglio un sistema completo di telemetria basato su opentelemetry per poter misurare ed ottimizzare qualsiasi cosa, e voglio una dashboard professionale in futuro collegabile a grafana",
+  "requirements": [
+    {
+      "id": "F-01",
+      "said": "piattaforma scalabile per la simulazione di scenari di decarbonizzazione del sistema energetico nazionale italiano",
+      "verify": "Simulation engine esegue 100-1000 scenari paralleli con orizzonte 2025-2060 a granularita' oraria",
+      "priority": "P1"
+    },
+    {
+      "id": "F-02",
+      "said": "sicura",
+      "verify": "Auth locale + RBAC implementato, OWASP top 10 mitigato, pen test report clean",
+      "priority": "P1"
+    },
+    {
+      "id": "F-03",
+      "said": "compliant",
+      "verify": "Checklist GDPR/PNIEC/ISO27001/EU AI Act documentata e verificata per ogni componente",
+      "priority": "P1"
+    },
+    {
+      "id": "F-04",
+      "said": "girare nel cloud su architettura CUDA/NVidia",
+      "verify": "Deploy su Azure con GPU NVIDIA, simulazioni eseguono su CUDA, benchmark prestazioni documentato",
+      "priority": "P1"
+    },
+    {
+      "id": "F-05",
+      "said": "girare in locale con EXO su Mac via thunderbolt",
+      "verify": "Cluster EXO su Mac Apple Silicon via Thunderbolt esegue stessi workload del cloud, test end-to-end passa",
+      "priority": "P1"
+    },
+    {
+      "id": "F-06",
+      "said": "modelli locali open source",
+      "verify": "LLM open source (Llama/Mistral) serviti via EXO per copilot analisti + modelli ML custom per previsioni energetiche, entrambi funzionanti offline",
+      "priority": "P1"
+    },
+    {
+      "id": "F-07",
+      "said": "il sistema che usiamo ora per i nostri modelli si chiama OEMOF",
+      "verify": "OEMOF wrappato nel nuovo sistema: modelli OEMOF esistenti eseguono tramite orchestratore Rust, risultati identici a OEMOF standalone (regression test)",
+      "priority": "P1"
+    },
+    {
+      "id": "F-08",
+      "said": "Dati propri + pubblici",
+      "verify": "Data ingestion pipeline funzionante per TERNA/GSE/GME/ISPRA + connettore per dataset proprietari, con validazione e versionamento",
+      "priority": "P1"
+    },
+    {
+      "id": "F-09",
+      "said": "RUST per performance eccezionali e mix di python",
+      "verify": "Rust core per simulation engine, data pipeline, API server. Python per OEMOF wrapper, modelli ML, scripting analisti. Binding via PyO3. Build e test passano su entrambi",
+      "priority": "P1"
+    },
+    {
+      "id": "F-10",
+      "said": "sistema professionale di simulazione/visualizzazione su macchina locale con bassissima latenza",
+      "verify": "App nativa desktop Rust (egui + wgpu) con rendering GPU-accelerato a 60fps, latenza interazione < 16ms, pan/zoom/filter real-time su dataset grandi",
+      "priority": "P1"
+    },
+    {
+      "id": "F-11",
+      "said": "fondamentale la parallelizzazione e la capacita' di fare tante simulazioni in parallelo",
+      "verify": "Engine Rust con parallelizzazione massiva: rayon per CPU, wgpu/CUDA per GPU, job scheduler distribuito per cluster. Benchmark: throughput lineare fino a N core/GPU disponibili",
+      "priority": "P1"
+    },
+    {
+      "id": "F-12",
+      "said": "sistema di stage & gate per cui i miei studenti devono proporre scenari con potenziale prima di accedere a risorse preziose (cloud, gpu etc)",
+      "verify": "2 stage: Stage 1 simulazione locale con limiti risorse (gratis), Stage 2 risorse full (cloud/GPU) solo con approvazione esplicita docente. UI per submit proposta, review docente, approve/reject con motivazione",
+      "priority": "P1"
+    },
+    {
+      "id": "F-13",
+      "said": "voglio una stima dei costi per ogni simulazione",
+      "verify": "Cost estimator pre-run: stima Full TCO (cloud Azure compute/GPU/storage + energia locale + ammortamento hardware + CO2 footprint) mostrata prima del lancio. Costo effettivo tracciato post-run e confrontato con stima",
+      "priority": "P1"
+    },
+    {
+      "id": "F-14",
+      "said": "sistema completo di telemetria basato su opentelemetry per poter misurare ed ottimizzare qualsiasi cosa",
+      "verify": "OpenTelemetry SDK integrato in tutti i componenti (Rust + Python): traces, metrics, logs. Collector configurato. Copertura: ogni simulazione, ogni API call, ogni query dati, ogni job scheduler event tracciato",
+      "priority": "P1"
+    },
+    {
+      "id": "F-15",
+      "said": "dashboard professionale in futuro collegabile a grafana",
+      "verify": "Metriche esposte in formato Prometheus/OTLP. Dashboard built-in con metriche chiave. Endpoint compatibile Grafana data source testato con Grafana OSS",
+      "priority": "P1"
+    },
+    {
+      "id": "F-16",
+      "said": "LLM come copilot per analisti",
+      "verify": "Copilot integrato in UI: interpreta risultati, genera report, NL-to-query su dati simulazione, funziona con modelli locali e cloud",
+      "priority": "P2"
+    },
+    {
+      "id": "F-17",
+      "said": "MVP iterativo",
+      "verify": "MVP Wave 1 deployabile con core simulation engine + basic UI + auth + OEMOF wrapper, architettura predisposta per estensioni successive",
+      "priority": "P1"
+    },
+    {
+      "id": "F-18",
+      "inferred_from": "F-01, F-04, F-05",
+      "text": "Abstraction layer compute che permette switch trasparente tra CUDA/NVIDIA cloud e Apple Silicon/EXO locale",
+      "verify": "Stesso scenario produce risultati equivalenti su entrambe le infrastrutture (tolerance < 0.1%)",
+      "priority": "P1"
+    },
+    {
+      "id": "F-19",
+      "inferred_from": "F-03",
+      "text": "Audit logging per tracciabilita' operazioni su dati e simulazioni (ISO 27001)",
+      "verify": "Ogni operazione CRUD e lancio simulazione loggate con user/timestamp/action, log immutabili, integrati con OpenTelemetry",
+      "priority": "P2"
+    },
+    {
+      "id": "F-20",
+      "inferred_from": "F-06, F-03",
+      "text": "EU AI Act compliance: documentazione modelli AI, risk assessment, trasparenza output AI",
+      "verify": "Model card per ogni modello AI/ML, risk classification documentata, output AI etichettati come tali",
+      "priority": "P2"
+    },
+    {
+      "id": "F-21",
+      "inferred_from": "F-08",
+      "text": "Data versioning e lineage per riproducibilita' scientifica delle simulazioni",
+      "verify": "Ogni simulazione traccia versione esatta dei dati input, risultati riproducibili dato stesso seed+data version",
+      "priority": "P2"
+    },
+    {
+      "id": "F-22",
+      "inferred_from": "F-12, F-13",
+      "text": "Budget management per studenti: quota allocata per studente/gruppo, tracking consumo, alert soglie",
+      "verify": "Ogni studente/gruppo ha budget assegnato da docente, consumo tracciato in tempo reale, alert a 80%/100%, blocco automatico al superamento",
+      "priority": "P2"
+    }
+  ],
+  "scope": {
+    "in": [
+      "Rust core simulation engine con parallelizzazione massiva (rayon + GPU)",
+      "OEMOF wrapper: modelli esistenti orchestrati dal nuovo engine",
+      "App nativa desktop (egui/wgpu) per visualizzazione real-time 60fps",
+      "Data ingestion pipeline Rust (TERNA/GSE/GME/ISPRA + dati proprietari)",
+      "Compute abstraction layer (Azure CUDA <-> EXO Apple Silicon)",
+      "Auth locale + RBAC (ruoli: admin, docente, studente, analista)",
+      "Stage & Gate system (2 livelli, approvazione docente per risorse cloud/GPU)",
+      "Cost estimator pre/post-run con Full TCO (cloud + energia + hardware + CO2)",
+      "OpenTelemetry completo: traces, metrics, logs su tutti i componenti",
+      "Dashboard metriche Prometheus/OTLP-compatible, Grafana-ready",
+      "LLM copilot per analisti (modelli open source locali via EXO)",
+      "Compliance framework (GDPR, PNIEC, ISO 27001, EU AI Act)",
+      "Audit logging integrato con OpenTelemetry",
+      "Data versioning e lineage",
+      "Budget management per studenti"
+    ],
+    "out": [
+      "Real-time energy trading",
+      "Dati personali utenti finali/consumatori",
+      "Vendor lock-in su singolo cloud provider",
+      "Dashboard per decision maker (fuori MVP, possibile iterazione futura)",
+      "API pubblica per terze parti (fuori MVP)",
+      "Addestramento modelli LLM (solo inferenza)",
+      "Mobile app",
+      "Riscrittura modelli OEMOF in Rust (fuori scope, solo wrapping)"
+    ]
+  },
+  "anti_requirements": [
+    "NO real-time trading capabilities",
+    "NO trattamento dati personali di consumatori finali",
+    "NO vendor lock-in: ogni componente deve avere alternativa open source",
+    "NO servizi proprietari Azure senza fallback (usare container/K8s)",
+    "NO web-based visualization per il tool locale (deve essere nativo GPU-accelerato)",
+    "NO riscrittura modelli OEMOF esistenti (solo wrap)"
+  ],
+  "stop_conditions": [
+    "All F-xx verified with evidence",
+    "Build passes on both cloud and local",
+    "Simulation engine benchmark: 100+ scenari paralleli completati",
+    "Visualization latency < 16ms measured",
+    "OpenTelemetry traces visible end-to-end",
+    "Stage & Gate workflow testato con ruoli docente/studente",
+    "Cost estimation accuracy within 20% of actual",
+    "Security audit OWASP clean",
+    "Compliance checklist complete",
+    "User confirms 'finito'"
+  ]
+}

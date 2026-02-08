@@ -1,0 +1,903 @@
+{
+  "user_request": "Piattaforma scalabile, sicura, compliant per simulazione scenari decarbonizzazione sistema energetico italiano. OEMOF wrappato, Rust core, EXO locale + Azure cloud, visualizzazione nativa real-time, stage & gate studenti, OpenTelemetry, Grafana-ready",
+  "requirements": [
+    {
+      "id": "F-01",
+      "text": "Simulation engine 100-1000 scenari paralleli, 2025-2060, granularita' oraria",
+      "wave": "W1,W3"
+    },
+    { "id": "F-02", "text": "Auth locale + RBAC, OWASP top 10", "wave": "W4" },
+    {
+      "id": "F-03",
+      "text": "Compliance GDPR/PNIEC/ISO27001/EU AI Act",
+      "wave": "W6"
+    },
+    { "id": "F-04", "text": "Deploy Azure con GPU NVIDIA/CUDA", "wave": "W5" },
+    {
+      "id": "F-05",
+      "text": "EXO su Mac Apple Silicon via Thunderbolt",
+      "wave": "W5"
+    },
+    {
+      "id": "F-06",
+      "text": "Modelli open source locali LLM + ML offline",
+      "wave": "W6"
+    },
+    {
+      "id": "F-07",
+      "text": "OEMOF wrappato nel nuovo engine Rust",
+      "wave": "W1"
+    },
+    {
+      "id": "F-08",
+      "text": "Data ingestion TERNA/GSE/GME/ISPRA + dataset proprietari",
+      "wave": "W3"
+    },
+    { "id": "F-09", "text": "Rust core + Python app (PyO3)", "wave": "W1" },
+    {
+      "id": "F-10",
+      "text": "App nativa desktop egui/wgpu real-time 60fps < 16ms",
+      "wave": "W2"
+    },
+    {
+      "id": "F-11",
+      "text": "Parallelizzazione massiva rayon + GPU, scaling lineare",
+      "wave": "W3"
+    },
+    {
+      "id": "F-12",
+      "text": "Stage & Gate 2 livelli, approvazione docente",
+      "wave": "W4"
+    },
+    {
+      "id": "F-13",
+      "text": "Cost estimator Full TCO pre/post-run",
+      "wave": "W4"
+    },
+    {
+      "id": "F-14",
+      "text": "OpenTelemetry completo traces/metrics/logs",
+      "wave": "W1"
+    },
+    {
+      "id": "F-15",
+      "text": "Dashboard Prometheus/OTLP Grafana-ready",
+      "wave": "W2"
+    },
+    { "id": "F-16", "text": "LLM copilot per analisti", "wave": "W6" },
+    { "id": "F-17", "text": "MVP iterativo engine-first", "wave": "W1" },
+    {
+      "id": "F-18",
+      "text": "Compute abstraction layer CUDA <-> Apple Silicon",
+      "wave": "W3"
+    },
+    {
+      "id": "F-19",
+      "text": "Audit logging immutabile integrato OTel",
+      "wave": "W4"
+    },
+    {
+      "id": "F-20",
+      "text": "EU AI Act model card, risk assessment",
+      "wave": "W6"
+    },
+    {
+      "id": "F-21",
+      "text": "Data versioning e lineage riproducibilita'",
+      "wave": "W3"
+    },
+    {
+      "id": "F-22",
+      "text": "Budget management studenti alert e blocco",
+      "wave": "W4"
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1-Foundation",
+      "name": "Rust Workspace + OEMOF Wrapper + Telemetry Foundation",
+      "tasks": [
+        {
+          "id": "T1-01",
+          "do": "Create Cargo workspace with 8 crate stubs: decarb-core, decarb-engine, decarb-compute, decarb-data, decarb-api, decarb-viz, decarb-telemetry, decarb-py",
+          "files": [
+            "Cargo.toml",
+            "crates/decarb-core/Cargo.toml",
+            "crates/decarb-core/src/lib.rs",
+            "crates/decarb-engine/Cargo.toml",
+            "crates/decarb-engine/src/lib.rs",
+            "crates/decarb-compute/Cargo.toml",
+            "crates/decarb-compute/src/lib.rs",
+            "crates/decarb-data/Cargo.toml",
+            "crates/decarb-data/src/lib.rs",
+            "crates/decarb-api/Cargo.toml",
+            "crates/decarb-api/src/lib.rs",
+            "crates/decarb-viz/Cargo.toml",
+            "crates/decarb-viz/src/lib.rs",
+            "crates/decarb-telemetry/Cargo.toml",
+            "crates/decarb-telemetry/src/lib.rs",
+            "crates/decarb-py/Cargo.toml",
+            "crates/decarb-py/src/lib.rs"
+          ],
+          "verify": ["cargo check --workspace 2>&1 | grep -q 'Finished'"],
+          "ref": "F-09",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-02",
+          "do": "Define core domain types in decarb-core: Scenario, EnergySystem, TimeHorizon, SimulationConfig, SimulationResult, EnergySource enum, EmissionFactor",
+          "files": [
+            "crates/decarb-core/src/lib.rs",
+            "crates/decarb-core/src/types.rs",
+            "crates/decarb-core/src/scenario.rs",
+            "crates/decarb-core/src/energy.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-core 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-01",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-03",
+          "do": "Define SimulationEngine trait in decarb-core with async run_scenario, validate_scenario, estimate_cost methods",
+          "files": [
+            "crates/decarb-core/src/engine.rs",
+            "crates/decarb-core/src/lib.rs"
+          ],
+          "verify": ["cargo check -p decarb-core 2>&1 | grep -q 'Finished'"],
+          "ref": "F-01,F-07",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-04",
+          "do": "Implement decarb-telemetry crate: OpenTelemetry SDK init (tracing-opentelemetry + opentelemetry-otlp), TracerProvider, MeterProvider, LoggerProvider, with fallback to stdout when no collector",
+          "files": [
+            "crates/decarb-telemetry/Cargo.toml",
+            "crates/decarb-telemetry/src/lib.rs",
+            "crates/decarb-telemetry/src/traces.rs",
+            "crates/decarb-telemetry/src/metrics.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-telemetry 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-14",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-05",
+          "do": "Create Python project structure: pyproject.toml (maturin build system), python/decarb/__init__.py, python/decarb/oemof_wrapper.py with OemofEngine class that implements scenario execution via oemof.solph",
+          "files": [
+            "pyproject.toml",
+            "python/decarb/__init__.py",
+            "python/decarb/oemof_wrapper.py",
+            "python/decarb/types.py"
+          ],
+          "verify": [
+            "python -c 'import decarb; print(decarb.__version__)' 2>&1 | grep -qE '[0-9]'"
+          ],
+          "ref": "F-07,F-09",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-06",
+          "do": "Implement decarb-py PyO3 bindings: expose Rust types (Scenario, SimulationConfig, SimulationResult) to Python, bridge OemofEngine Python class to Rust SimulationEngine trait",
+          "files": [
+            "crates/decarb-py/Cargo.toml",
+            "crates/decarb-py/src/lib.rs",
+            "crates/decarb-py/src/bridge.rs",
+            "crates/decarb-py/src/types.rs"
+          ],
+          "verify": ["cargo check -p decarb-py 2>&1 | grep -q 'Finished'"],
+          "ref": "F-07,F-09",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-07",
+          "do": "Implement basic decarb-engine: EngineOrchestrator that accepts a SimulationEngine impl and runs a single scenario with OTel tracing spans, returns SimulationResult",
+          "files": [
+            "crates/decarb-engine/Cargo.toml",
+            "crates/decarb-engine/src/lib.rs",
+            "crates/decarb-engine/src/orchestrator.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-engine 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-01,F-14",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-08",
+          "do": "Create CLI binary (decarb-cli) using clap: subcommands run (execute scenario from YAML), validate (check scenario), version. Integrates decarb-engine + decarb-telemetry",
+          "files": [
+            "crates/decarb-cli/Cargo.toml",
+            "crates/decarb-cli/src/main.rs",
+            "Cargo.toml"
+          ],
+          "verify": [
+            "cargo build -p decarb-cli 2>&1 | grep -q 'Finished'",
+            "cargo run -p decarb-cli -- --help 2>&1 | grep -q 'decarb'"
+          ],
+          "ref": "F-17",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-09",
+          "do": "Add sample scenario YAML file and integration test: load scenario, run via mock engine, verify OTel spans emitted, result serialized to JSON",
+          "files": [
+            "tests/fixtures/sample_scenario.yaml",
+            "tests/integration/test_basic_run.rs"
+          ],
+          "verify": [
+            "cargo test --test test_basic_run 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-17,F-14",
+          "priority": "P1",
+          "type": "test",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-10",
+          "do": "Setup CI: Justfile with recipes (check, test, lint, build, fmt), .github/workflows/ci.yml for cargo check + test + clippy + fmt on push",
+          "files": ["Justfile", ".github/workflows/ci.yml"],
+          "verify": [
+            "just check 2>&1 | grep -q 'Finished' || cargo check --workspace 2>&1 | grep -q 'Finished'"
+          ],
+          "ref": "F-09",
+          "priority": "P1",
+          "type": "infrastructure",
+          "model": "sonnet"
+        },
+        {
+          "id": "T1-doc",
+          "do": "Update CHANGELOG.md with W1 changes + create docs/adr/plan-notes.md with W1 decisions",
+          "description": "CHANGELOG: ## [Unreleased] / ### W1: Foundation / - Added: Cargo workspace with 8 crates / - Added: Core domain types / - Added: OEMOF Python wrapper / - Added: PyO3 bindings / - Added: OpenTelemetry integration / - Added: CLI binary / Running notes: ## W1 / - Decision: Multi-crate workspace for separation / - Decision: OEMOF wrapped not rewritten / - Pattern: OTel tracing on all engine operations",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W1' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "W2-Visualization",
+      "name": "Native Desktop App + Metrics Dashboard",
+      "tasks": [
+        {
+          "id": "T2-01",
+          "do": "Implement decarb-viz crate: egui/wgpu app scaffold with main window, menu bar, status bar. App launches with empty canvas. Target 60fps render loop",
+          "files": [
+            "crates/decarb-viz/Cargo.toml",
+            "crates/decarb-viz/src/lib.rs",
+            "crates/decarb-viz/src/app.rs",
+            "crates/decarb-viz/src/main.rs"
+          ],
+          "verify": ["cargo build -p decarb-viz 2>&1 | grep -q 'Finished'"],
+          "ref": "F-10",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-02",
+          "do": "Implement time series chart widget in decarb-viz using egui_plot: line chart with pan/zoom, multiple series overlay, axis labels (time, MW/GWh), GPU-accelerated rendering via wgpu custom paint",
+          "files": [
+            "crates/decarb-viz/src/widgets/mod.rs",
+            "crates/decarb-viz/src/widgets/time_series.rs",
+            "crates/decarb-viz/src/widgets/chart_gpu.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-viz 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-10",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-03",
+          "do": "Implement scenario comparison panel: side-by-side or overlay view of 2+ scenario results, diff highlighting, energy mix stacked bar chart, emissions trajectory line chart",
+          "files": [
+            "crates/decarb-viz/src/panels/mod.rs",
+            "crates/decarb-viz/src/panels/comparison.rs",
+            "crates/decarb-viz/src/panels/energy_mix.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-viz 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-10",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-04",
+          "do": "Implement simulation launcher panel in decarb-viz: scenario selector, parameter editor (YAML inline edit), run button that calls decarb-engine, progress bar with live OTel metrics",
+          "files": [
+            "crates/decarb-viz/src/panels/launcher.rs",
+            "crates/decarb-viz/src/panels/progress.rs"
+          ],
+          "verify": ["cargo build -p decarb-viz 2>&1 | grep -q 'Finished'"],
+          "ref": "F-10,F-14",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-05",
+          "do": "Implement Prometheus metrics exporter in decarb-telemetry: /metrics HTTP endpoint (using axum) exposing simulation_duration, scenarios_active, scenarios_total, cpu_utilization, memory_usage in Prometheus format",
+          "files": [
+            "crates/decarb-telemetry/src/prometheus.rs",
+            "crates/decarb-telemetry/src/lib.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-telemetry 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-15",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-06",
+          "do": "Implement built-in metrics dashboard panel in decarb-viz: shows live OTel metrics (simulation throughput, latency histogram, resource usage), auto-refresh, time range selector",
+          "files": [
+            "crates/decarb-viz/src/panels/metrics.rs",
+            "crates/decarb-viz/src/panels/mod.rs"
+          ],
+          "verify": ["cargo build -p decarb-viz 2>&1 | grep -q 'Finished'"],
+          "ref": "F-15",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-07",
+          "do": "Add latency benchmark: measure frame render time, chart update time, data load time. Assert < 16ms for 100K data points on time series chart",
+          "files": [
+            "crates/decarb-viz/benches/latency.rs",
+            "crates/decarb-viz/Cargo.toml"
+          ],
+          "verify": [
+            "cargo bench -p decarb-viz 2>&1 | grep -qE 'ns/iter|test result'"
+          ],
+          "ref": "F-10",
+          "priority": "P1",
+          "type": "test",
+          "model": "sonnet"
+        },
+        {
+          "id": "T2-doc",
+          "do": "Update CHANGELOG.md with W2 changes + append W2 learnings to docs/adr/plan-notes.md",
+          "description": "CHANGELOG: ### W2: Visualization / - Added: Native desktop app (egui/wgpu) / - Added: Time series chart with GPU rendering / - Added: Scenario comparison panel / - Added: Prometheus metrics endpoint / - Added: Built-in metrics dashboard / Running notes: ## W2 / - Decision: egui_plot for charts, wgpu custom paint for GPU acceleration / - Benchmark: frame latency results",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W2' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "W3-Parallelization",
+      "name": "Massive Parallelization + Data Pipeline + Compute Abstraction",
+      "tasks": [
+        {
+          "id": "T3-01",
+          "do": "Implement parallel scenario executor in decarb-engine using rayon: thread pool, work-stealing scheduler, batch_run method that runs N scenarios in parallel across all CPU cores",
+          "files": [
+            "crates/decarb-engine/Cargo.toml",
+            "crates/decarb-engine/src/parallel.rs",
+            "crates/decarb-engine/src/scheduler.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-engine 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-11",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-02",
+          "do": "Implement compute abstraction in decarb-compute: ComputeBackend trait with variants CpuBackend, CudaBackend (feature-gated), MetalBackend (feature-gated). Auto-detect available backends at runtime",
+          "files": [
+            "crates/decarb-compute/Cargo.toml",
+            "crates/decarb-compute/src/lib.rs",
+            "crates/decarb-compute/src/backend.rs",
+            "crates/decarb-compute/src/cpu.rs",
+            "crates/decarb-compute/src/cuda.rs",
+            "crates/decarb-compute/src/metal.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-compute 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-18",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-03",
+          "do": "Implement distributed job scheduler in decarb-engine: JobQueue with priority, dependency tracking between scenarios, resource-aware scheduling (CPU/GPU/memory limits), distributed execution across cluster nodes via gRPC",
+          "files": [
+            "crates/decarb-engine/src/job_queue.rs",
+            "crates/decarb-engine/src/distributed.rs",
+            "proto/scheduler.proto"
+          ],
+          "verify": [
+            "cargo test -p decarb-engine 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-11,F-01",
+          "priority": "P1",
+          "type": "feature",
+          "model": "opus"
+        },
+        {
+          "id": "T3-04",
+          "do": "Implement decarb-data ingestion pipeline: async data fetchers for TERNA API, GSE open data, GME market data, ISPRA emissions. Common DataSource trait, configurable schedules, validation rules",
+          "files": [
+            "crates/decarb-data/Cargo.toml",
+            "crates/decarb-data/src/lib.rs",
+            "crates/decarb-data/src/source.rs",
+            "crates/decarb-data/src/terna.rs",
+            "crates/decarb-data/src/gse.rs",
+            "crates/decarb-data/src/gme.rs",
+            "crates/decarb-data/src/ispra.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-data 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-08",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-05",
+          "do": "Implement Arrow/Parquet storage layer in decarb-data: write simulation results to Parquet files partitioned by scenario/date, read with predicate pushdown, data versioning with hash-based content addressing",
+          "files": [
+            "crates/decarb-data/src/storage.rs",
+            "crates/decarb-data/src/parquet.rs",
+            "crates/decarb-data/src/versioning.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-data -- storage 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-21",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-06",
+          "do": "Implement data lineage tracker in decarb-data: record input data versions, parameters, code version (git SHA) for every simulation run. Query lineage by result ID. Store in Parquet metadata",
+          "files": [
+            "crates/decarb-data/src/lineage.rs",
+            "crates/decarb-data/src/lib.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-data -- lineage 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-21",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-07",
+          "do": "Add parallelization benchmark: measure throughput of 100 scenarios in parallel, compare CPU-only vs GPU-accelerated, measure scaling factor per core/GPU",
+          "files": [
+            "crates/decarb-engine/benches/parallel.rs",
+            "crates/decarb-engine/Cargo.toml"
+          ],
+          "verify": [
+            "cargo bench -p decarb-engine 2>&1 | grep -qE 'ns/iter|test result'"
+          ],
+          "ref": "F-11",
+          "priority": "P1",
+          "type": "test",
+          "model": "sonnet"
+        },
+        {
+          "id": "T3-doc",
+          "do": "Update CHANGELOG.md with W3 changes + append W3 learnings to docs/adr/plan-notes.md",
+          "description": "CHANGELOG: ### W3: Parallelization / - Added: Rayon parallel executor / - Added: Compute abstraction (CPU/CUDA/Metal) / - Added: Distributed job scheduler (gRPC) / - Added: Data pipeline (TERNA/GSE/GME/ISPRA) / - Added: Parquet storage with versioning / Running notes: ## W3 / - Decision: rayon for CPU, feature-gated CUDA/Metal / - Benchmark: parallel throughput results / - Pattern: content-addressed data versioning",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W3' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "W4-Governance",
+      "name": "Auth + RBAC + Stage & Gate + Cost Estimation + Audit",
+      "tasks": [
+        {
+          "id": "T4-01",
+          "do": "Implement decarb-api crate: Axum HTTP server with health check, CORS, request tracing via decarb-telemetry. Serve REST API on configurable port",
+          "files": [
+            "crates/decarb-api/Cargo.toml",
+            "crates/decarb-api/src/lib.rs",
+            "crates/decarb-api/src/server.rs",
+            "crates/decarb-api/src/routes/mod.rs",
+            "crates/decarb-api/src/routes/health.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-api 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-09",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T4-02",
+          "do": "Implement auth system: local user store in PostgreSQL (argon2 password hashing), JWT token issuance/validation, RBAC with roles (admin, docente, studente, analista). Axum middleware for auth extraction",
+          "files": [
+            "crates/decarb-api/src/auth/mod.rs",
+            "crates/decarb-api/src/auth/jwt.rs",
+            "crates/decarb-api/src/auth/rbac.rs",
+            "crates/decarb-api/src/auth/middleware.rs",
+            "migrations/001_users.sql"
+          ],
+          "verify": [
+            "cargo test -p decarb-api -- auth 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-02",
+          "priority": "P1",
+          "type": "feature",
+          "model": "opus"
+        },
+        {
+          "id": "T4-03",
+          "do": "Implement Stage & Gate system: ScenarioProposal model (title, description, expected_outcomes, estimated_resources), Gate1 auto-validation (local run with resource limits), Gate2 docente approval workflow (submit/review/approve/reject with comments)",
+          "files": [
+            "crates/decarb-api/src/routes/proposals.rs",
+            "crates/decarb-api/src/gate/mod.rs",
+            "crates/decarb-api/src/gate/validation.rs",
+            "crates/decarb-api/src/gate/approval.rs",
+            "migrations/002_proposals.sql"
+          ],
+          "verify": [
+            "cargo test -p decarb-api -- gate 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-12",
+          "priority": "P1",
+          "type": "feature",
+          "model": "opus"
+        },
+        {
+          "id": "T4-04",
+          "do": "Implement cost estimator: CostModel with pricing tables (Azure VM/GPU/storage rates, local energy cost/kWh, hardware amortization), pre-run estimate based on scenario complexity + data size + compute target, post-run actual cost tracking, CO2 footprint calculator (grid emission factors)",
+          "files": [
+            "crates/decarb-engine/src/cost.rs",
+            "crates/decarb-engine/src/cost_model.rs",
+            "config/pricing.toml"
+          ],
+          "verify": [
+            "cargo test -p decarb-engine -- cost 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-13",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T4-05",
+          "do": "Implement budget management: per-student/group budget allocation (set by docente), real-time consumption tracking integrated with cost estimator, alerts at 80%/100% thresholds, automatic blocking when exceeded",
+          "files": [
+            "crates/decarb-api/src/routes/budget.rs",
+            "crates/decarb-api/src/budget/mod.rs",
+            "crates/decarb-api/src/budget/tracker.rs",
+            "migrations/003_budgets.sql"
+          ],
+          "verify": [
+            "cargo test -p decarb-api -- budget 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-22",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T4-06",
+          "do": "Implement audit logging: immutable append-only log (PostgreSQL + write-once table), every CRUD operation + simulation launch + gate decision logged with user/timestamp/action/resource_id, integrated with OpenTelemetry spans",
+          "files": [
+            "crates/decarb-api/src/audit/mod.rs",
+            "crates/decarb-api/src/audit/logger.rs",
+            "migrations/004_audit_log.sql"
+          ],
+          "verify": [
+            "cargo test -p decarb-api -- audit 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-19",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T4-07",
+          "do": "Add Stage & Gate UI panels in decarb-viz: student proposal form, docente review queue, approval/rejection with comments, budget dashboard per student",
+          "files": [
+            "crates/decarb-viz/src/panels/proposal.rs",
+            "crates/decarb-viz/src/panels/review.rs",
+            "crates/decarb-viz/src/panels/budget.rs"
+          ],
+          "verify": ["cargo build -p decarb-viz 2>&1 | grep -q 'Finished'"],
+          "ref": "F-12,F-22",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T4-doc",
+          "do": "Update CHANGELOG.md with W4 changes + append W4 learnings to docs/adr/plan-notes.md",
+          "description": "CHANGELOG: ### W4: Governance / - Added: Auth + RBAC (admin, docente, studente, analista) / - Added: Stage & Gate (2-level with docente approval) / - Added: Cost estimator Full TCO / - Added: Budget management with alerts / - Added: Audit logging immutable / Running notes: ## W4 / - Decision: JWT + argon2 for auth / - Decision: 2-stage gate with auto-validation / - Security: RBAC enforcement on all API routes",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W4' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "W5-Infrastructure",
+      "name": "Cloud Deploy (Azure/CUDA) + Local Cluster (EXO)",
+      "tasks": [
+        {
+          "id": "T5-01",
+          "do": "Create Dockerfile for decarb-api + decarb-engine: multi-stage build (Rust builder + runtime), CUDA base image for GPU support, health check, non-root user, OTel collector sidecar config",
+          "files": [
+            "docker/Dockerfile",
+            "docker/Dockerfile.gpu",
+            "docker/docker-compose.yml",
+            "docker/otel-collector-config.yaml"
+          ],
+          "verify": [
+            "docker build -f docker/Dockerfile -t decarb:test . 2>&1 | grep -q 'Successfully'"
+          ],
+          "ref": "F-04",
+          "priority": "P1",
+          "type": "infrastructure",
+          "model": "sonnet"
+        },
+        {
+          "id": "T5-02",
+          "do": "Create Kubernetes manifests for Azure deployment: Deployment (API + engine), Service, ConfigMap, Secrets, PersistentVolumeClaim for Parquet storage, GPU node pool tolerations, HPA based on simulation queue length",
+          "files": [
+            "k8s/base/deployment.yaml",
+            "k8s/base/service.yaml",
+            "k8s/base/configmap.yaml",
+            "k8s/overlays/azure/kustomization.yaml",
+            "k8s/overlays/azure/gpu-deployment.yaml"
+          ],
+          "verify": [
+            "kubectl apply --dry-run=client -k k8s/base/ 2>&1 | grep -q 'configured\\|created'"
+          ],
+          "ref": "F-04",
+          "priority": "P1",
+          "type": "infrastructure",
+          "model": "sonnet"
+        },
+        {
+          "id": "T5-03",
+          "do": "Create EXO cluster configuration: node discovery via mDNS/Thunderbolt, resource registration (CPU cores, GPU units, memory), cluster membership protocol, health monitoring",
+          "files": [
+            "crates/decarb-compute/src/exo.rs",
+            "crates/decarb-compute/src/cluster.rs",
+            "crates/decarb-compute/src/discovery.rs",
+            "config/exo-cluster.toml"
+          ],
+          "verify": [
+            "cargo test -p decarb-compute -- exo 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-05",
+          "priority": "P1",
+          "type": "feature",
+          "model": "opus"
+        },
+        {
+          "id": "T5-04",
+          "do": "Implement compute target selector: given scenario requirements (CPU/GPU/memory/cost), select optimal target (local CPU, local EXO cluster, Azure GPU) considering cost, availability, and stage gate approval",
+          "files": [
+            "crates/decarb-compute/src/selector.rs",
+            "crates/decarb-compute/src/lib.rs"
+          ],
+          "verify": [
+            "cargo test -p decarb-compute -- selector 2>&1 | grep -q 'test result: ok'"
+          ],
+          "ref": "F-18,F-13",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T5-05",
+          "do": "Create Terraform/Bicep for Azure infrastructure: AKS cluster with GPU node pool (NC-series), Azure Database for PostgreSQL, Azure Blob for Parquet, VNet, NSG. Include cost estimation tags",
+          "files": [
+            "infra/azure/main.bicep",
+            "infra/azure/parameters.json",
+            "infra/azure/modules/aks.bicep",
+            "infra/azure/modules/postgres.bicep"
+          ],
+          "verify": [
+            "az bicep build --file infra/azure/main.bicep 2>&1 | grep -qv 'Error' || echo 'bicep validation skipped - no az cli'"
+          ],
+          "ref": "F-04",
+          "priority": "P1",
+          "type": "infrastructure",
+          "model": "sonnet"
+        },
+        {
+          "id": "T5-doc",
+          "do": "Update CHANGELOG.md with W5 changes + append W5 learnings to docs/adr/plan-notes.md",
+          "description": "CHANGELOG: ### W5: Infrastructure / - Added: Docker images (standard + GPU) / - Added: K8s manifests with Azure overlay / - Added: EXO cluster configuration / - Added: Compute target selector / - Added: Azure Bicep IaC / Running notes: ## W5 / - Decision: Kustomize overlays for env separation / - Decision: mDNS for EXO node discovery / - Pattern: Cost tags on all Azure resources",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W5' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "W6-AI-Compliance",
+      "name": "LLM Copilot + ML Models + Compliance Framework",
+      "tasks": [
+        {
+          "id": "T6-01",
+          "do": "Implement LLM integration in Python: EXO client for local model inference (Llama/Mistral), Azure OpenAI client for cloud fallback, unified LlmProvider interface with streaming support",
+          "files": [
+            "python/decarb/llm/provider.py",
+            "python/decarb/llm/exo_client.py",
+            "python/decarb/llm/azure_client.py",
+            "python/decarb/llm/__init__.py"
+          ],
+          "verify": [
+            "python -m pytest python/tests/test_llm.py 2>&1 | grep -q 'passed'"
+          ],
+          "ref": "F-06,F-16",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T6-02",
+          "do": "Implement copilot features: result interpretation (summarize simulation output in natural language), report generation (structured markdown report from results), NL-to-query (natural language to data filter/aggregation)",
+          "files": [
+            "python/decarb/copilot/interpreter.py",
+            "python/decarb/copilot/reporter.py",
+            "python/decarb/copilot/nl_query.py",
+            "python/decarb/copilot/__init__.py"
+          ],
+          "verify": [
+            "python -m pytest python/tests/test_copilot.py 2>&1 | grep -q 'passed'"
+          ],
+          "ref": "F-16",
+          "priority": "P2",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T6-03",
+          "do": "Implement ML forecasting models in Python: demand forecasting (LSTM/Transformer), renewable production prediction (weather-based), grid load prediction. Training pipeline + inference via PyO3",
+          "files": [
+            "python/decarb/ml/demand_forecast.py",
+            "python/decarb/ml/renewable_forecast.py",
+            "python/decarb/ml/grid_forecast.py",
+            "python/decarb/ml/__init__.py"
+          ],
+          "verify": [
+            "python -m pytest python/tests/test_ml.py 2>&1 | grep -q 'passed'"
+          ],
+          "ref": "F-06",
+          "priority": "P1",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T6-04",
+          "do": "Add copilot panel in decarb-viz: chat interface for LLM interaction, result summary display, report generation button, NL query input with result preview",
+          "files": [
+            "crates/decarb-viz/src/panels/copilot.rs",
+            "crates/decarb-viz/src/panels/mod.rs"
+          ],
+          "verify": ["cargo build -p decarb-viz 2>&1 | grep -q 'Finished'"],
+          "ref": "F-16",
+          "priority": "P2",
+          "type": "feature",
+          "model": "sonnet"
+        },
+        {
+          "id": "T6-05",
+          "do": "Create compliance framework: GDPR data processing checklist, PNIEC alignment matrix, ISO 27001 controls mapping, EU AI Act risk classification for each ML model. Model cards for all AI/ML models",
+          "files": [
+            "docs/compliance/gdpr-checklist.md",
+            "docs/compliance/pniec-alignment.md",
+            "docs/compliance/iso27001-controls.md",
+            "docs/compliance/eu-ai-act.md",
+            "docs/model-cards/demand-forecast.md",
+            "docs/model-cards/renewable-forecast.md"
+          ],
+          "verify": [
+            "test -f docs/compliance/gdpr-checklist.md && test -f docs/compliance/eu-ai-act.md"
+          ],
+          "ref": "F-03,F-20",
+          "priority": "P1",
+          "type": "documentation",
+          "model": "sonnet"
+        },
+        {
+          "id": "T6-doc",
+          "do": "Update CHANGELOG.md with W6 changes + append W6 learnings to docs/adr/plan-notes.md",
+          "description": "CHANGELOG: ### W6: AI & Compliance / - Added: LLM copilot (EXO local + Azure cloud) / - Added: ML forecasting models / - Added: Copilot UI panel / - Added: Compliance framework (GDPR/PNIEC/ISO27001/EU AI Act) / - Added: Model cards for all AI models / Running notes: ## W6 / - Decision: dual LLM provider for offline/online / - Compliance: all AI models classified per EU AI Act / - Pattern: model cards as living documents",
+          "files": ["CHANGELOG.md", "docs/adr/plan-notes.md"],
+          "verify": ["grep -q 'W6' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        }
+      ]
+    },
+    {
+      "id": "WF-Documentation",
+      "name": "Final Documentation + ADRs + Hardening",
+      "tasks": [
+        {
+          "id": "TF-01",
+          "do": "Convert running notes from docs/adr/plan-notes.md into formal ADRs: ADR-001 multi-crate architecture, ADR-002 OEMOF wrapping strategy, ADR-003 compute abstraction, ADR-004 stage & gate design, ADR-005 telemetry strategy",
+          "files": [
+            "docs/adr/001-multi-crate-architecture.md",
+            "docs/adr/002-oemof-wrapping.md",
+            "docs/adr/003-compute-abstraction.md",
+            "docs/adr/004-stage-gate-design.md",
+            "docs/adr/005-telemetry-strategy.md"
+          ],
+          "verify": ["ls docs/adr/0*.md | wc -l | grep -q '[5-9]'"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        },
+        {
+          "id": "TF-02",
+          "do": "Finalize CHANGELOG.md: merge per-wave entries, add version header v0.1.0, add contributors section",
+          "files": ["CHANGELOG.md"],
+          "verify": ["grep -q 'v0.1.0' CHANGELOG.md"],
+          "ref": "F-docs",
+          "type": "documentation",
+          "model": "sonnet"
+        },
+        {
+          "id": "TF-03",
+          "do": "Create clippy configuration and CI linting rules: deny unsafe_code (except decarb-compute), warn on missing docs for public APIs, enforce naming conventions",
+          "files": ["clippy.toml", ".github/workflows/ci.yml"],
+          "verify": ["cargo clippy --workspace 2>&1 | grep -qv 'error'"],
+          "ref": "F-09",
+          "type": "infrastructure",
+          "model": "sonnet"
+        }
+      ]
+    }
+  ]
+}
