@@ -7,7 +7,11 @@ license.workspace = true
 repository.workspace = true
 
 [lib]
-crate-type = ["cdylib"]
+name = "decarb_py"
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 decarb-core = { path = "../decarb-core" }
+pyo3 = { version = "0.22", features = ["extension-module"] }
+tokio = { version = "1.41", features = ["rt", "macros"] }
+serde_json = { workspace = true }
