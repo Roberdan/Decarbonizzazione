@@ -1,9 +1,9 @@
-//! DecarbPlatform crate
+//! DecarbPlatform Engine - Orchestration and execution layer
+//!
+//! This crate provides the orchestration layer for running decarbonization
+//! simulations with OpenTelemetry tracing support.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn it_works() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub mod orchestrator;
+
+// Re-export main types
+pub use orchestrator::EngineOrchestrator;

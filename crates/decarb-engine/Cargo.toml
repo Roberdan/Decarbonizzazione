@@ -10,3 +10,8 @@ repository.workspace = true
 decarb-core = { path = "../decarb-core" }
 tokio = { workspace = true }
 anyhow = { workspace = true }
+opentelemetry = { version = "0.21", features = ["trace"] }
+opentelemetry_sdk = { version = "0.21", features = ["rt-tokio"] }
+tracing = "0.1"
+tracing-opentelemetry = "0.22"
+serde_json = { workspace = true }
