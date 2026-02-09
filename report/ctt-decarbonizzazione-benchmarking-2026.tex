@@ -1,0 +1,1451 @@
+% =============================================================================
+% Convergio Think Tank | Research Report
+% Decarbonization of Italy's National Energy System
+% State of the Art and International Benchmarking
+% February 2026
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ----------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepackage{tikz}
+\usepackage{calc}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{tcolorbox}
+\usepackage{makecell}
+\usepackage{fontawesome5}
+\usepackage{pifont}
+\usepackage{amssymb}
+\usepackage{float}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns, calc, positioning, arrows.meta}
+\tcbuselibrary{skins,breakable}
+
+% --- Colors (Morgan Stanley inspired) ----------------------------------------
+\definecolor{msblue}{RGB}{0,51,102}
+\definecolor{mslightblue}{RGB}{0,102,178}
+\definecolor{msgray}{RGB}{128,128,128}
+\definecolor{mslightgray}{RGB}{230,230,230}
+\definecolor{msgreen}{RGB}{0,128,0}
+\definecolor{msred}{RGB}{192,0,0}
+\definecolor{msorange}{RGB}{255,140,0}
+\definecolor{msdarkgray}{RGB}{64,64,64}
+\definecolor{cttblue}{RGB}{25,60,120}
+\definecolor{cttgold}{RGB}{180,150,50}
+\definecolor{boxbg}{RGB}{245,247,250}
+
+% --- Page Geometry -----------------------------------------------------------
+\geometry{
+  left=2.2cm,
+  right=2.2cm,
+  top=3.5cm,
+  bottom=2.5cm,
+  headheight=2cm,
+  headsep=0.8cm,
+  footskip=1.2cm
+}
+
+% --- Header / Footer ---------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{%
+  \color{msblue}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{%
+  \color{msgray}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancyhead[L]{%
+  \textcolor{cttblue}{\textbf{\large Convergio Think Tank}}\\[1pt]
+  \textcolor{msgray}{\small Energy \& Climate Research}%
+}
+\fancyhead[R]{%
+  \textcolor{msblue}{\textbf{INDUSTRY REPORT}}\\[1pt]
+  \textcolor{msgray}{\small 08 February 2026}%
+}
+\fancyfoot[L]{\textcolor{msgray}{\small CTT | Decarbonization of Italy}}
+\fancyfoot[C]{\textcolor{msgray}{\small Confidential}}
+\fancyfoot[R]{\textcolor{msgray}{\small \thepage}}
+
+% --- Section Formatting ------------------------------------------------------
+\titleformat{\section}
+  {\Large\bfseries\color{msblue}}{\thesection}{1em}{}
+  [\vspace{-0.5em}\textcolor{msblue}{\rule{\textwidth}{0.5pt}}]
+\titleformat{\subsection}
+  {\large\bfseries\color{msblue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{mslightblue}}{\thesubsubsection}{1em}{}
+
+% --- Custom Boxes ------------------------------------------------------------
+\newtcolorbox{keymetricbox}[1][]{
+  colback=boxbg,
+  colframe=msblue,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  colbacktitle=msblue,
+  title=#1,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt,
+  breakable
+}
+
+\newtcolorbox{calloutbox}[1][]{
+  colback=white,
+  colframe=cttgold,
+  fonttitle=\bfseries\color{msblue},
+  title=#1,
+  boxrule=1pt,
+  arc=2pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt
+}
+
+\newtcolorbox{riskbox}{
+  colback=msred!5,
+  colframe=msred!60,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt
+}
+
+% --- Hyperref Setup ----------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=msblue,
+  citecolor=msblue,
+  urlcolor=mslightblue,
+  pdftitle={Decarbonization of Italy's National Energy System},
+  pdfauthor={Convergio Think Tank},
+  pdfsubject={Energy Transition Research Report}
+}
+
+% --- Custom Commands ---------------------------------------------------------
+\newcommand{\trend}[1]{%
+  \ifx#1+\textcolor{msgreen}{\faArrowUp}%
+  \else\ifx#1-\textcolor{msred}{\faArrowDown}%
+  \else\textcolor{msorange}{\faArrowRight}%
+  \fi\fi%
+}
+\newcommand{\rating}[1]{\textcolor{msblue}{\textbf{#1}}}
+
+% =============================================================================
+\begin{document}
+
+% --- Title Page --------------------------------------------------------------
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Blue header block
+  \fill[cttblue] (current page.north west) rectangle
+    ([yshift=-9cm]current page.north east);
+  % Gold accent line
+  \fill[cttgold] ([yshift=-9cm]current page.north west) rectangle
+    ([yshift=-9.3cm]current page.north east);
+  % Title text
+  \node[anchor=west, text=white, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-2.5cm]current page.north west)
+    {\LARGE\textbf{Convergio Think Tank}};
+  \node[anchor=west, text=cttgold, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-3.3cm]current page.north west)
+    {\large Energy \& Climate Research Division};
+  \node[anchor=west, text=white, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-5.2cm]current page.north west)
+    {\fontsize{22}{26}\selectfont\textbf{Decarbonization of Italy's}};
+  \node[anchor=west, text=white, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-6.2cm]current page.north west)
+    {\fontsize{22}{26}\selectfont\textbf{National Energy System}};
+  \node[anchor=west, text=cttgold, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-7.4cm]current page.north west)
+    {\fontsize{16}{20}\selectfont State of the Art \& International Benchmarking};
+  % Date block
+  \node[anchor=west, text=msdarkgray, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-10.5cm]current page.north west)
+    {\large\textbf{08 February 2026}};
+  % Meta block
+  \node[anchor=north west, text=msdarkgray, font=\sffamily\small,
+    text width=14cm, align=left]
+    at ([xshift=2.5cm, yshift=-11.5cm]current page.north west) {
+    \begin{tabular}{@{}ll@{}}
+    \textbf{Report Type:} & Industry Research --- Deep Dive \\
+    \textbf{Assessment:}  & \textcolor{msorange}%
+      {MIXED --- Accelerating but Gaps Persist} \\
+    \textbf{Sector:}      & Energy, Utilities, Climate Policy \\
+    \textbf{Geography:}   & Italy vs.\ EU Peer Group
+                            (DE, FR, ES, DK, UK, SE, NL) \\
+    \textbf{Data Cutoff:} & 08 February 2026 \\
+    \end{tabular}
+  };
+  % Quick Metrics Panel
+  \node[anchor=north west, font=\sffamily]
+    at ([xshift=2.5cm, yshift=-15cm]current page.north west) {
+    \begin{tikzpicture}
+      \foreach \x/\label/\val/\col in {
+        0/{RE Share}/41.2\%/msgreen,
+        4/{GHG vs 1990}/{-26\%}/msorange,
+        8/{RE Capacity}/76.6 GW/msgreen,
+        12/{EV Share}/6\%/msred} {
+        \draw[thick, \col, fill=\col!8, rounded corners=3pt]
+          (\x,0) rectangle (\x+3.2,2);
+        \node[font=\footnotesize\bfseries, \col]
+          at (\x+1.6,1.5) {\label};
+        \node[font=\Large\bfseries, \col]
+          at (\x+1.6,0.7) {\val};
+      }
+    \end{tikzpicture}
+  };
+  % Disclaimer
+  \node[anchor=south, text=msgray, font=\sffamily\tiny,
+    text width=16cm, align=center]
+    at ([yshift=1.5cm]current page.south) {
+    \textbf{DISCLAIMER:} This report is produced by Convergio Think Tank
+    for informational purposes only. It does not constitute investment
+    advice. All data sourced from publicly available databases and
+    verified against multiple sources where possible.
+    Data cutoff: 08 February 2026.
+    See Sources \& Methodology section for full attribution.
+  };
+\end{tikzpicture}
+
+\clearpage
+
+% --- Table of Contents -------------------------------------------------------
+\tableofcontents
+\clearpage
+
+% =============================================================================
+% SECTION 1: EXECUTIVE SUMMARY
+% =============================================================================
+\section{Executive Summary}
+
+Italy's decarbonization journey has reached an inflection point. In 2024,
+renewable energy sources covered a record \textbf{41.2\%} of national
+electricity demand---up from 37.1\% in 2023---while total greenhouse gas
+emissions fell to approximately \textbf{376~MtCO$_2$eq}, a 3\% decline
+year-on-year and roughly 26\% below 1990 levels. The country added
+\textbf{7.5~GW} of new renewable capacity during the year, bringing
+cumulative solar and wind installations to 50~GW, and for the first time
+renewables matched fossil fuels in electricity demand coverage.
+Coal-fired generation collapsed by 71\%, and the mainland is on track
+for a full coal phase-out by end-2025, with Sardinia following by 2028
+pending completion of the Tyrrhenian Link interconnector.
+
+Yet structural weaknesses persist. Italy's transport sector---28\% of
+national emissions---has seen emissions \emph{increase} by approximately
+7\% since 1990, and the country exceeded its EU Effort Sharing ceilings
+in 2021, 2022 and 2023 by a cumulative 19.1~MtCO$_2$eq. Battery
+electric vehicle penetration stood at just \textbf{6\%} of new car sales
+in 2025, far behind the European average of 19\%. The updated PNIEC
+(July 2024) targets 131~GW of renewable capacity and 63.4\% renewable
+electricity by 2030, but the European Commission and independent analysts
+warn that the policy framework is insufficiently coherent, with Italy
+projected to miss its Effort Sharing reduction obligation by roughly
+100~MtCO$_2$eq cumulatively over 2021--2030.
+
+Internationally, Italy trails Denmark (88.4\% renewable electricity),
+Sweden (98.5\% low-carbon electricity), Germany (59\% renewables and
+190~GW installed capacity) and Spain (56.8\% renewable generation) in
+electricity decarbonization. However, Italy leads Europe in grid-scale
+battery storage deployment (3.4~GWh added in 2024) and ranks second
+in heat pump stock (4.2 million units). The country's strategic pivot
+to nuclear---with a draft law approved in March 2025 targeting 8--16~GW
+by 2050---and its positioning as a Mediterranean hydrogen corridor via
+the SoutH2 project represent long-term structural bets that could
+fundamentally reshape the energy system, though both face significant
+execution risk.
+
+\begin{calloutbox}[Central Thesis]
+Italy is a \textbf{fast follower with sectoral blind spots}. The power
+sector is decarbonizing rapidly ($-64\%$ since 1990), but transport and
+buildings lag dangerously behind. Without a step-change in
+electrification policy---particularly in mobility---Italy risks missing
+its 2030 EU commitments by a wide margin, with financial penalties
+estimated at EUR~15 billion over the decade.
+\end{calloutbox}
+
+% =============================================================================
+% SECTION 2: KEY TAKEAWAYS
+% =============================================================================
+\section{Key Takeaways}
+
+\begin{enumerate}[label=\textcolor{msblue}{\arabic*.}, leftmargin=2em,
+  itemsep=6pt]
+
+\item \textbf{Record renewables year:} Italy added 7.5~GW of new
+  renewable capacity in 2024, with solar installations (6.8~GW) nearly
+  doubling the 2022 level. Total RE capacity reached 76.6~GW.
+
+\item \textbf{Coal exit imminent:} Coal generation fell 71\% in 2024.
+  Mainland Italy will be coal-free by end-2025; Sardinia by 2028.
+
+\item \textbf{Transport is the Achilles heel:} At 28\% of national
+  emissions and growing (+7\% vs.\ 1990), transport drove Italy to
+  exceed its Effort Sharing ceilings by 8.2~MtCO$_2$eq in 2023 alone.
+
+\item \textbf{Storage champion:} Italy deployed 3.4~GWh of grid-scale
+  battery storage in 2024---a European record, 15$\times$ the 2023
+  level---reaching 12.9~GWh total operational BESS capacity.
+
+\item \textbf{EV gap is critical:} With only 6\% BEV market share
+  (2025), Italy ranks among the lowest in Western Europe, far behind
+  Denmark (66.5\%), Sweden (35.5\%), and France (20\%).
+
+\item \textbf{Nuclear gambit:} The March 2025 draft law targets
+  8--16~GW of SMR/advanced nuclear by 2050, with potential savings
+  of EUR~17bn on decarbonization costs. Parliamentary approval
+  remains uncertain.
+
+\item \textbf{Hydrogen corridor:} The SoutH2 pipeline (3,300~km) aims
+  to deliver 4~Mtpa of hydrogen from North Africa by 2030, but
+  producing countries expect only 330,000~tonnes available by that date.
+
+\end{enumerate}
+
+% =============================================================================
+% SECTION 3: ITALY'S ENERGY SYSTEM --- CURRENT STATE
+% =============================================================================
+\section{Italy's Energy System: Current State}
+\label{sec:current-state}
+
+\subsection{Electricity Demand and Generation Mix}
+
+According to Terna, Italy's transmission system operator, national
+electricity consumption reached \textbf{312.3~TWh} in 2024, a 2.2\%
+increase over 2023, with a peak hourly demand of 57.5~GW recorded on
+18 July. Approximately 84\% of demand was met by domestic generation
+(264~TWh net), with the remainder covered by net imports.
+
+\begin{keymetricbox}[Italy Electricity System Snapshot --- 2024]
+\small
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Metric} & \textbf{2024 Value} & \textbf{vs.\ 2023} \\
+\midrule
+Total electricity demand      & 312.3 TWh & +2.2\%  \\
+Net domestic production       & 264 TWh   & +2.7\%  \\
+RE share of demand            & 41.2\%    & +4.1 pp \\
+Solar PV generation           & 36 TWh    & +19.3\% \\
+Hydroelectric generation      & est.\ 50+ TWh & +30\% \\
+Wind generation               & --        & $-5.6$\% \\
+Thermal generation            & --        & $-6.2$\% \\
+Coal generation               & --        & $-71$\% \\
+Peak hourly demand            & 57.5 GW   & 18 Jul  \\
+\bottomrule
+\end{tabularx}
+\end{keymetricbox}
+
+\subsection{Installed Capacity}
+
+Total renewable installed capacity reached \textbf{76.6~GW} at
+year-end 2024, following the addition of 7,480~MW during the year
+(+29\% vs.\ 2023). Solar PV dominates at 37.1~GW (48\% of RE
+capacity), followed by hydroelectric (approx.\ 23~GW), wind (13~GW),
+and bioenergy and geothermal (approx.\ 3.5~GW).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar stacked,
+  bar width=28pt,
+  width=0.92\textwidth,
+  height=7cm,
+  ylabel={Installed Capacity (GW)},
+  ylabel style={font=\small},
+  symbolic x coords={2020,2021,2022,2023,2024},
+  xtick=data,
+  ymin=0, ymax=85,
+  legend style={
+    at={(0.5,-0.18)},
+    anchor=north,
+    legend columns=4,
+    font=\footnotesize,
+    draw=none
+  },
+  every axis plot/.append style={fill opacity=0.85},
+  tick label style={font=\small},
+  grid=major,
+  grid style={dashed, gray!30},
+  title={\textbf{Italy Renewable Capacity Mix Evolution}},
+  title style={font=\normalsize},
+]
+\addplot+[fill=cttgold!80, draw=cttgold] coordinates
+  {(2020,21.6) (2021,22.6) (2022,25.1) (2023,30.3) (2024,37.1)};
+\addplot+[fill=msblue!70, draw=msblue] coordinates
+  {(2020,10.9) (2021,11.3) (2022,11.8) (2023,12.3) (2024,13.0)};
+\addplot+[fill=mslightblue!50, draw=mslightblue] coordinates
+  {(2020,22.9) (2021,22.9) (2022,22.9) (2023,22.9) (2024,23.0)};
+\addplot+[fill=msgreen!50, draw=msgreen] coordinates
+  {(2020,3.4) (2021,3.4) (2022,3.4) (2023,3.5) (2024,3.5)};
+\legend{Solar PV, Wind, Hydro, Bio \& Geo}
+\end{axis}
+\end{tikzpicture}
+\caption{Italy renewable installed capacity by technology, 2020--2024.
+  Source: Terna, Italia Solare.}
+\label{fig:capacity-mix}
+\end{figure}
+
+\subsection{Greenhouse Gas Emissions Profile}
+
+Italy's total GHG emissions in 2024 are estimated at approximately
+\textbf{376~MtCO$_2$eq}, down 3\% from 385~MtCO$_2$eq in 2023 and
+approximately 26\% below 1990 levels. The sectoral breakdown, based on
+ISPRA inventory data and Atena elaboration, is as follows:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Italy GHG Emissions by Sector, 2024 (estimated).}
+\label{tab:emissions-sector}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Sector} & \textbf{Share} & \textbf{Est.\ MtCO$_2$eq}
+  & \textbf{vs.\ 1990} & \textbf{Trend} \\
+\midrule
+Industry       & 32.5\% & 122 & $-46$\%  & \trend{+} \\
+Transport      & 30.0\% & 113 & $+7$\%   & \trend{-} \\
+Buildings      & 26.4\% &  99 & declining & \trend{=} \\
+Agriculture    & 11.0\% &  41 & declining & \trend{=} \\
+\midrule
+\textbf{Total} & 100\%  & \textbf{376} & $-26$\% & \trend{+} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The power sector stands out as the strongest performer, having reduced
+emissions by \textbf{64\%} since 1990 through fuel switching, efficiency
+gains, and renewable deployment. In contrast, the transport sector
+remains the most problematic: over 90\% of transport emissions derive
+from road transport, and the vehicle fleet remains dominated by petrol
+and diesel engines.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=7.5cm,
+  xlabel={Year},
+  ylabel={GHG Emissions (MtCO$_2$eq)},
+  ylabel style={font=\small},
+  xlabel style={font=\small},
+  xmin=1988, xmax=2052,
+  ymin=200, ymax=560,
+  xtick={1990,1995,2000,2005,2010,2015,2020,2024,2030,2050},
+  xticklabel style={font=\small, rotate=30, anchor=east},
+  tick label style={font=\small},
+  grid=major,
+  grid style={dashed, gray!30},
+  legend style={
+    at={(0.02,0.02)},
+    anchor=south west,
+    font=\footnotesize,
+    draw=none
+  },
+  title={\textbf{Italy GHG Emissions Trajectory: 1990--2050}},
+  title style={font=\normalsize},
+]
+% Historical path (simplified)
+\addplot[thick, msblue, mark=*, mark size=1.5pt] coordinates {
+  (1990,516) (1995,500) (2000,540) (2005,555) (2010,500)
+  (2015,430) (2019,418) (2020,385) (2021,415) (2022,418)
+  (2023,385) (2024,376)
+};
+\addlegendentry{Historical}
+% Current policies scenario
+\addplot[thick, dashed, msorange] coordinates {
+  (2024,376) (2030,300)
+};
+\addlegendentry{Current Policies ($-42$\% by 2030)}
+% Additional policies scenario
+\addplot[thick, dashed, msgreen] coordinates {
+  (2024,376) (2030,243)
+};
+\addlegendentry{Additional Policies ($-53$\% by 2030)}
+% Net zero target
+\addplot[thick, dotted, msred] coordinates {
+  (2030,243) (2050,0)
+};
+\addlegendentry{Net Zero 2050 Path}
+% 2030 marker
+\draw[gray, thin, dashed]
+  (axis cs:2030,200) -- (axis cs:2030,400);
+\node[font=\tiny, gray] at (axis cs:2030,405) {2030};
+% 2050 marker
+\draw[gray, thin, dashed]
+  (axis cs:2050,200) -- (axis cs:2050,300);
+\node[font=\tiny, gray] at (axis cs:2050,305) {2050};
+\end{axis}
+\end{tikzpicture}
+\caption{Italy GHG emissions trajectory with 2030 and 2050 targets.
+  Source: ISPRA, PNIEC projections.}
+\label{fig:emissions-trajectory}
+\end{figure}
+
+\subsection{Energy Storage}
+
+Italy's battery storage sector experienced explosive growth in 2024.
+Nominal storage capacity increased by 2,113~MW, bringing the national
+total to approximately \textbf{12,942~MWh} across 730,000 installations
+(5,565~MW nominal power). Critically, Italy deployed \textbf{3.4~GWh}
+of grid-scale battery capacity in 2024---a European record---15$\times$
+more than the 230~MWh deployed in 2023, driven by Capacity Market and
+Fast Reserve Instrument contracts.
+
+% =============================================================================
+% SECTION 4: POLICY FRAMEWORK
+% =============================================================================
+\section{Policy Framework}
+
+\subsection{PNIEC 2024: Updated National Energy and Climate Plan}
+
+Italy submitted its updated PNIEC to the European Commission on 1 July
+2024. The 491-page document raises ambitions compared to the 2019
+version:
+
+\begin{keymetricbox}[PNIEC 2024 Key Targets]
+\small
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+\toprule
+\textbf{Target} & \textbf{2030 Value} \\
+\midrule
+GHG reduction vs.\ 2005 (Effort Sharing sectors) & $-43.7$\% \\
+Renewable share in gross final energy consumption & 39.4\% \\
+Renewable share in electricity consumption        & 63.4\% \\
+Total renewable installed capacity                & 131 GW \\
+New renewable capacity (vs.\ existing)            & 74 GW \\
+Solar PV installed capacity                       & 79.2 GW \\
+ETS sector emissions reduction                    & $-66$\% \\
+\bottomrule
+\end{tabularx}
+\end{keymetricbox}
+
+\textbf{Gap assessment:} The Plan projects a 40.6\% reduction in Effort
+Sharing emissions by 2030---\emph{below} the 43.7\% EU obligation.
+According to ECCO Climate, Italy will miss its cumulative emission
+target by approximately 100~MtCO$_2$eq over 2021--2030, costing an
+estimated EUR~15 billion in compliance penalties or credit purchases.
+
+\subsection{EU Fit for 55 Alignment}
+
+Italy's energy policy operates within the EU's Fit for 55 legislative
+package, which mandates at least a 55\% net GHG reduction by 2030
+(vs.\ 1990). Key EU instruments affecting Italy include:
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item \textbf{EU ETS reform:} Strengthened cap with $-62\%$ by 2030
+  vs.\ 2005; new ETS2 for buildings and road transport from 2027.
+\item \textbf{Effort Sharing Regulation:} Italy's binding target is
+  $-43.7\%$ by 2030 vs.\ 2005 for non-ETS sectors.
+\item \textbf{LULUCF:} Net removals target of 35.8~MtCO$_2$ by 2030.
+\item \textbf{CO$_2$ standards for vehicles:} $-55\%$ for cars by 2030,
+  effective ICE sales ban by 2035.
+\item \textbf{Energy Efficiency Directive:} 11.7\% reduction in final
+  energy consumption by 2030 vs.\ 2020 reference.
+\end{itemize}
+
+\subsection{Nuclear Return: Draft Law of March 2025}
+
+On 3 March 2025, Italy's Council of Ministers approved a draft law for
+the reintroduction of nuclear energy---a historic reversal of the
+post-Chernobyl 1987 referendum ban. Key elements include:
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item \textbf{Capacity target:} 8~GW by 2050 (covering 11\% of
+  electricity demand), potentially expandable to 16~GW (22\%).
+\item \textbf{Technology:} Focus on SMRs (Small Modular Reactors),
+  AMRs (Advanced Modular Reactors), microreactors, and fusion.
+\item \textbf{Institutional framework:} Creation of a National
+  Programme for Sustainable Nuclear Power and an independent
+  Nuclear Safety Authority.
+\item \textbf{Funding:} EUR~20 million/year allocated 2027--2029
+  for initial investments.
+\item \textbf{Expected savings:} EUR~17 billion on decarbonization
+  costs through 2050 (government estimate).
+\item \textbf{Industrial consortium:} Enel, Ansaldo Energia, and
+  Leonardo Energy are studying SMR options.
+\end{itemize}
+
+The legislation requires approval by both chambers of Parliament.
+SMR commercial availability in Europe is not expected before the
+early 2030s. In October 2025, the Council of Ministers approved
+further legislation to advance the sustainable nuclear programme.
+
+\subsection{National Hydrogen Strategy (November 2024)}
+
+Italy adopted its National Hydrogen Strategy in November 2024,
+setting the following targets:
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item \textbf{5~GW} of electrolyzer capacity by 2030.
+\item \textbf{3.24~Mton} of hydrogen production.
+\item Strategic positioning as a Mediterranean hydrogen hub via the
+  \textbf{SoutH2 Corridor} (3,300~km pipeline, 4~Mtpa import
+  capacity from North Africa).
+\end{itemize}
+
+However, Europe-wide electrolyzer deployment remains far behind
+targets: only 660~MW installed across Europe by end-2024 vs.\ the
+EU's original 6~GW target for that year.
+
+\subsection{Coal Phase-Out Timeline}
+
+\begin{keymetricbox}[Coal Exit Schedule]
+\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Region} & \textbf{Status} & \textbf{Target} \\
+\midrule
+Mainland Italy &
+  Coal generation $-71\%$ in 2024; Enel closing all mainland plants
+  & End-2025 \\
+Sardinia (Sulcis, Fiume Santo) &
+  Awaiting Tyrrhenian Link completion (EUR~3.7bn undersea cable)
+  & 2026--2028 \\
+\bottomrule
+\end{tabularx}
+\end{keymetricbox}
+
+Italy has 6 coal-fired power plants with 14 units total. Four new
+gas-fired plants (3,400~MW combined) have been approved as
+transition capacity, with an additional 700~MW of upgrades due
+by 2026.
+
+% =============================================================================
+% SECTION 5: INTERNATIONAL BENCHMARKING
+% =============================================================================
+\section{International Benchmarking}
+\label{sec:benchmarking}
+
+\subsection{Renewable Electricity Share Comparison}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  bar width=14pt,
+  width=0.88\textwidth,
+  height=10cm,
+  xlabel={Renewable Electricity Share (\%)},
+  xlabel style={font=\small},
+  symbolic y coords={
+    {Netherlands},{France},{Italy},{Germany},{Spain},
+    {UK (low-C)},{Sweden (low-C)},{Denmark}},
+  ytick=data,
+  yticklabel style={font=\small},
+  xmin=0, xmax=105,
+  nodes near coords,
+  nodes near coords style={font=\footnotesize, anchor=west},
+  every axis plot/.append style={fill opacity=0.85},
+  grid=major,
+  grid style={dashed, gray!20},
+  title={\textbf{Renewable / Low-Carbon Electricity Share, 2024}},
+  title style={font=\normalsize},
+]
+\addplot[fill=msblue!70, draw=msblue] coordinates {
+  (88.4,{Denmark})
+  (98.5,{Sweden (low-C)})
+  (50.4,{UK (low-C)})
+  (56.8,{Spain})
+  (59.0,{Germany})
+  (41.2,{Italy})
+  (28.0,{France})
+  (33.0,{Netherlands})
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Renewable / low-carbon electricity share by country, 2024.
+  Note: Sweden and UK figures include nuclear as ``low-carbon.''
+  France's 95\% CO$_2$-free generation (nuclear + RE) is not shown
+  separately for comparability.
+  Sources: Terna, Ember, Enerdata, national TSOs.}
+\label{fig:re-share-comparison}
+\end{figure}
+
+\subsection{Country Profiles}
+
+\subsubsection{Denmark --- The Renewables Benchmark}
+
+Denmark achieved \textbf{88.4\%} renewable electricity in 2024, the
+highest in the EU. Wind power alone provides 59\% of electricity
+(7+~GW installed), complemented by biofuels (14\%) and solar (13\%).
+Denmark has committed to 100\% renewable electricity by 2030 and a
+70\% GHG reduction vs.\ 1990. The Danish Energy Agency forecasts a
+117\% variable renewable electricity share by 2030 (implying
+significant export capacity). Key policy enabler: the 2008 Renewable
+Energy Act mandating 20\% local citizen ownership of new wind
+projects.
+
+\textbf{Gap vs.\ Italy:} Denmark's RE electricity share is 47
+percentage points above Italy's. Denmark's policy stability and
+citizen buy-in model have no Italian equivalent.
+
+\subsubsection{Sweden --- Near-Zero Carbon Grid}
+
+Sweden's electricity is \textbf{98.5\% low-carbon} (2024): hydro 38\%,
+nuclear 29\%, wind 23\%, biofuels 7\%, solar 2\%. Fossil fuels
+contribute just 1.2\%. Sweden closed its last coal plant in 2020 and
+in 2023 replaced its ``100\% renewable'' target with ``100\%
+fossil-free'' to accommodate nuclear expansion. Plans include 2 large
+reactors by 2035 and 10 equivalent (including SMRs) by 2045.
+
+\textbf{Gap vs.\ Italy:} Sweden benefits from abundant hydro and
+mature nuclear, giving it a near-zero baseline that Italy cannot
+replicate. However, Italy could learn from Sweden's pragmatic embrace
+of technology-neutral decarbonization.
+
+\subsubsection{Germany --- Energiewende at Scale}
+
+Germany reached \textbf{59\% renewable electricity} in 2024 (62.7\%
+of net public generation per Fraunhofer ISE), adding 20~GW of capacity
+to reach nearly \textbf{190~GW} total. Solar hit a record 72.2~TWh;
+total PV capacity reached 99.3~GW. CO$_2$ emissions fell to the lowest
+level since the 1950s. Yet onshore wind additions (2.44~GW) were far
+below the 7~GW annual target. Germany granted a record 15~GW in
+onshore wind permits, setting the stage for future growth. The coal
+exit remains legally set for 2038, with an aspiration to accelerate
+to 2030 in western states. Germany targets 80\% renewable electricity
+by 2030.
+
+\textbf{Gap vs.\ Italy:} Germany's total RE capacity (190~GW) is
+2.5$\times$ Italy's (76.6~GW). Germany added 15.9~GW of solar in 2024
+vs.\ Italy's 6.8~GW. However, Germany's per-capita emissions
+(8.2~tCO$_2$eq) remain significantly higher than Italy's (est.\
+5.5--6~tCO$_2$eq), partly due to its historical coal dependency.
+
+\subsubsection{Spain --- Mediterranean RE Champion}
+
+Spain closed 2024 with \textbf{56.8\% renewable generation} and
+85.1~GW of RE capacity across 129~GW total installed capacity (66\%
+renewable share by capacity). Solar PV (32~GW) overtook wind (32~GW)
+for the first time as the technology with highest installed capacity.
+CO$_2$ emissions from electricity reached an all-time low
+(27~MtCO$_2$eq, $-16.8\%$ YoY). Overall, 76.8\% of electricity was
+emission-free. Spain added 7.3~GW of new RE capacity in 2024---the
+highest annual increase on record.
+
+\textbf{Gap vs.\ Italy:} Spain's RE capacity (85.1~GW) exceeds Italy's
+(76.6~GW) despite a smaller population. Spain's solar deployment pace
+(6.64~GW in 2024) is comparable to Italy's (6.8~GW), but Spain's
+overall RE generation share (56.8\%) is 15.6 percentage points ahead.
+
+\subsubsection{France --- Nuclear Dominance with Emerging RE}
+
+France generated \textbf{95\% CO$_2$-free electricity} in 2024 (67.1\%
+nuclear, 28\% renewable), achieving a record-low carbon intensity of
+21.3~gCO$_2$e/kWh. Total generation reached 536.5~TWh, the highest in
+5 years. RE capacity stood at 74~GW, with 4.6~GW of new solar added.
+France targets 41.3\% RE in final energy and 91~GW RE capacity by 2030,
+plus 6--14 new nuclear reactors. Flamanville 3 EPR was connected in
+December 2024. Wind generation actually declined from 51~TWh to 47~TWh
+in 2024.
+
+\textbf{Gap vs.\ Italy:} France's nuclear fleet gives it an unmatched
+low-carbon baseline. Italy's nuclear restart is decades away from
+comparable contribution. France's carbon intensity
+(21.3~gCO$_2$e/kWh) is a fraction of Italy's gas-heavy grid.
+
+\subsubsection{United Kingdom --- Offshore Wind Leader}
+
+The UK had \textbf{32~GW of wind capacity} (16~GW each onshore and
+offshore) by 2025, with wind generating approximately 30\% of
+electricity. Territorial emissions were 50.4\% below 1990 levels. The
+Clean Power 2030 plan targets 95\% clean electricity by 2030, including
+43--50~GW offshore wind, requiring GBP~58 billion in grid investment.
+The last UK coal power station closed in 2024.
+
+\textbf{Gap vs.\ Italy:} The UK's offshore wind leadership (16~GW)
+contrasts starkly with Italy's negligible offshore wind deployment
+($<$0.5~GW). Italy's Mediterranean deep waters favor floating offshore
+wind technology, but commercial projects remain at early stages.
+
+\subsubsection{Netherlands --- Hydrogen Hub}
+
+The Netherlands targets 21~GW offshore wind by 2030, with green
+hydrogen production integral to its strategy. Key projects include the
+NortH2 consortium, Shell's Holland Hydrogen 1 (200~MW electrolyzer),
+and RWE's 100~MW Eemshaven facility. The government has committed
+EUR~1.43 billion in electrolyzer subsidies---the highest per-GW
+commitment globally. The PosHYdon offshore hydrogen pilot began testing
+in May 2024.
+
+\textbf{Gap vs.\ Italy:} The Netherlands is more advanced in
+operational hydrogen projects. Italy's SoutH2 corridor is larger in
+ambition but dependent on North African production timelines.
+
+% =============================================================================
+% SECTION 6: SECTOR ANALYSIS
+% =============================================================================
+\section{Sector Analysis}
+
+\subsection{Power Sector}
+
+The power sector is Italy's decarbonization success story. Emissions
+have fallen \textbf{64\% since 1990}, driven by:
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item Gas-to-renewables switching accelerating since 2019
+\item Solar PV reaching 37.1~GW (6.8~GW added in 2024)
+\item Coal generation collapsing 71\% in 2024
+  (estimated 8~MtCO$_2$ saved)
+\item Grid-scale storage enabling higher RE penetration
+\end{itemize}
+
+\textbf{Challenge:} To reach the PNIEC's 63.4\% RE electricity target
+by 2030, Italy must add approximately 10~GW/year of new solar and
+wind---well above the 2024 pace of 7.5~GW. Permitting reform and grid
+upgrades are critical bottlenecks.
+
+\subsection{Transport Sector}
+
+Transport represents \textbf{30\% of Italy's GHG emissions} (2024),
+with emissions up approximately 7\% since 1990. Key weaknesses:
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item Over 90\% of transport emissions from road vehicles
+\item Vehicle fleet expanded by over 50\% since 1990, predominantly
+  ICE (petrol and diesel)
+\item BEV market share of only \textbf{6\%} in 2025
+  (European average: 19\%)
+\item Mild hybrids (MHEVs) dominate at 31\% of Italian sales---not
+  zero-emission vehicles
+\item Government ended direct BEV purchase subsidies after 2024
+\end{itemize}
+
+Italy exceeded its EU Effort Sharing ceiling by 5.5~MtCO$_2$eq in
+2021, 5.4~MtCO$_2$eq in 2022, and 8.2~MtCO$_2$eq in 2023---largely
+driven by transport sector non-compliance.
+
+\subsection{Buildings Sector}
+
+Buildings account for approximately \textbf{26.4\% of emissions}
+(2024). Italy is Europe's second-largest heat pump market
+(348,000 units sold in 2024, 4.2 million total stock), but sales
+declined 3--5\% in 2024 amid softening residential demand and the
+end of the Superbonus incentive. Hybrid systems (heat pump + gas
+boiler) account for over 40\% of air-to-water segment sales---a
+pragmatic approach for Italy's existing building stock, but one that
+perpetuates gas dependency.
+
+\subsection{Industry}
+
+Industry represents 32.5\% of emissions but has achieved a
+\textbf{46\% reduction since 1990}. Remaining challenges focus on
+hard-to-abate sectors (steel, cement, chemicals) where hydrogen
+and CCS will play critical roles. Italy's Taranto steelworks and
+Augusta petrochemical complex are targeted by the SoutH2 corridor
+for green hydrogen supply.
+
+% =============================================================================
+% SECTION 7: TECHNOLOGY DEPLOYMENT COMPARISON
+% =============================================================================
+\section{Technology Deployment Comparison}
+
+\subsection{Solar PV}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Solar PV installed capacity and 2024 additions,
+  selected European countries.}
+\label{tab:solar-comparison}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Country} & \textbf{Total Capacity (GW)}
+  & \textbf{2024 Additions (GW)} & \textbf{Per Capita (W)} \\
+\midrule
+Germany      & 99.3  & 15.9 & $\sim$1,180 \\
+Spain        & 32.0  & 6.6  & $\sim$670 \\
+Italy        & 37.1  & 6.8  & $\sim$630 \\
+France       & 22.1  & 4.6  & $\sim$320 \\
+Netherlands  & 24+   & --   & $\sim$1,370 \\
+UK           & 17+   & --   & $\sim$250 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Italy ranks third in Europe for total solar PV capacity and had its
+best deployment year in 2024. However, per-capita capacity lags the
+Netherlands and Germany significantly.
+
+\subsection{Wind Power}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wind power installed capacity by country, end-2024.}
+\label{tab:wind-comparison}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Country} & \textbf{Onshore (GW)} & \textbf{Offshore (GW)}
+  & \textbf{Total (GW)} & \textbf{Note} \\
+\midrule
+Germany   & 63.5 & 9.2  & 72.7 & Offshore +0.7 GW \\
+UK        & 16.0 & 16.0 & 32.0 & Offshore leader \\
+Spain     & 31.5 & 0    & 31.5 & All onshore \\
+France    & 23.1 & 1.5  & 24.6 & Offshore nascent \\
+Denmark   & --   & --   & 7+   & 59\% of elec.\ from wind \\
+Italy     & 12.5 & $<$0.5 & 13.0 & Offshore minimal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Italy's wind capacity is modest relative to peers, particularly in
+offshore where the country has less than 0.5~GW deployed vs.\ the
+UK's 16~GW. The Mediterranean's deep waters favor floating offshore
+wind, but commercial projects remain at early permitting stages.
+
+\subsection{Battery Energy Storage}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Battery storage deployment in Europe, 2024.}
+\label{tab:storage-comparison}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Country} & \textbf{2024 Additions (GWh)}
+  & \textbf{Total (GWh)} & \textbf{Key Segment} \\
+\midrule
+Germany & 6.2  & 17.7 & Residential dominant \\
+Italy   & 6.0  & 12.9 & Grid-scale record \\
+UK      & 2.9  & --   & Large-scale FTM \\
+\midrule
+\textbf{Europe} & \textbf{21.9} & \textbf{61.1} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Italy's 3.4~GWh of grid-scale BESS additions in 2024 set a European
+record, representing a 15$\times$ increase over 2023. This positions
+Italy as the continent's leading grid-scale BESS market, driven by
+Capacity Market and Fast Reserve contracts.
+
+\subsection{Electric Vehicles}
+
+\begin{table}[H]
+\centering
+\small
+\caption{BEV market share in new car registrations, 2024--2025.}
+\label{tab:ev-comparison}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Country} & \textbf{2024 BEV \%} & \textbf{2025 BEV \%}
+  & \textbf{Trend} \\
+\midrule
+Norway       & 88\%   & 96\%   & \trend{+} Near-total \\
+Denmark      & --     & 66.5\% & \trend{+} \\
+Sweden       & --     & 35.5\% & \trend{+} \\
+Netherlands  & --     & 35.4\% & \trend{+} \\
+France       & --     & 20\%   & \trend{=} \\
+Germany      & --     & 19\%   & \trend{+} Recovery \\
+UK           & --     & $\sim$19\% & \trend{+} \\
+Spain        & --     & $<$10\%  & \trend{+} +77\% YoY \\
+Italy        & --     & 6\%    & \trend{+} +46\% YoY \\
+\midrule
+\textbf{EU avg.} & 13.6\% & \textbf{19\%} & \trend{+} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Italy's 6\% BEV share in 2025 is the lowest among major Western
+European markets. While the growth rate is strong (+46\% YoY), the
+absolute base is small. The discontinuation of direct BEV purchase
+subsidies after 2024 raises concerns about sustained momentum.
+
+\subsection{Heat Pumps}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Heat pump markets in Europe, 2024.}
+\label{tab:hp-comparison}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Country} & \textbf{2024 Sales (thousands)}
+  & \textbf{Installed Stock (millions)}
+  & \textbf{YoY Change} \\
+\midrule
+France    & 546 & 6.5 & $-39$\% \\
+Italy     & 348 & 4.2 & $-3$ to $-5$\% \\
+Germany   & --  & --  & $-48$\% \\
+\midrule
+\textbf{Europe (19 countries)}
+  & \textbf{2,310} & \textbf{26} & $-22$\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Europe's heat pump market contracted sharply in 2024 ($-22\%$), with
+Germany ($-48\%$) and France ($-39\%$) worst affected. Italy showed
+relative resilience ($-3$ to $-5$\%), supported by sustained
+commercial and industrial segment growth. Italy's total stock of
+4.2 million units is second only to France in Europe.
+
+\subsection{Hydrogen Electrolyzers}
+
+Europe-wide electrolyzer deployment remains nascent: approximately
+\textbf{660~MW} installed by end-2024 (tripled from 220~MW in 2023).
+Germany holds roughly 50\% of European capacity. Italy's operational
+electrolyzer base is minimal, though the PNIEC targets 5~GW by 2030.
+The EU's original target of 6~GW by 2024 was missed by nearly
+10$\times$. Manufacturing capacity (10.4~GW/year in Europe) far
+exceeds deployment, creating a demand-side bottleneck. Over 2~GW of
+European projects reached Final Investment Decision between
+September 2023 and August 2024.
+
+% =============================================================================
+% SECTION 8: INVESTMENT GAP ANALYSIS
+% =============================================================================
+\section{Investment Gap Analysis}
+
+\subsection{EU-Wide Investment Context}
+
+Clean energy investment in the EU reached approximately
+\textbf{USD~390~billion} (IEA) to \textbf{USD~455~billion} (BNEF)
+in 2025, with a ratio of more than 10:1 clean-to-fossil investment.
+In 2024, renewables generated 50\% of electricity used in the EU.
+The EU's total clean energy spending has nearly doubled in a decade.
+
+Key global investment categories in 2025: electrified transport
+(USD~893bn), renewable energy (USD~690bn), and grid infrastructure
+(USD~483bn). Global energy transition investment reached a record
+USD~2.3 trillion, up 8\% from 2024.
+
+\subsection{Country Investment Comparison}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  bar width=14pt,
+  width=0.85\textwidth,
+  height=7cm,
+  xlabel={Estimated Clean Energy Investment (USD bn, 2023)},
+  xlabel style={font=\small},
+  symbolic y coords={{Spain},{France},{Italy (est.)},{UK},{Germany}},
+  ytick=data,
+  yticklabel style={font=\small},
+  xmin=0, xmax=100,
+  nodes near coords,
+  nodes near coords style={font=\footnotesize, anchor=west},
+  every axis plot/.append style={fill opacity=0.85},
+  grid=major,
+  grid style={dashed, gray!20},
+  title={\textbf{Clean Energy Investment by Country, 2023}},
+  title style={font=\normalsize},
+]
+\addplot[fill=cttgold!80, draw=cttgold] coordinates {
+  (89.2,{Germany})
+  (40,{UK})
+  (30,{Italy (est.)})
+  (30,{France})
+  (25,{Spain})
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Estimated clean energy investment by major European country,
+  2023. Germany dominates at approximately 29\% of EU total.
+  Note: Italy figure is estimated; exact country breakdowns vary
+  by methodology. Source: IEA World Energy Investment 2024, BNEF.}
+\label{fig:investment-comparison}
+\end{figure}
+
+\subsection{Italy's Investment Needs}
+
+\begin{riskbox}
+\textbf{Investment Gap:} The EU Grid Action Plan estimates nearly
+EUR~600 billion in grid investments needed across Europe in the next
+six years. Italy's share---driven by the Tyrrhenian Link
+(EUR~3.7bn), South-North grid reinforcement, and renewable
+connection needs---is estimated in the tens of billions. The PNIEC's
+131~GW RE target implies approximately EUR~70--100 billion in
+generation investment alone (at EUR~1--1.3M/MW blended cost), plus
+an equivalent amount in grid, storage, and flexibility.
+
+Italy's PNRR (Recovery and Resilience Plan) allocates approximately
+EUR~60 billion to the green transition, but a significant gap
+remains between public allocations and total investment needs.
+The nuclear programme has only EUR~20 million/year (2027--2029)
+allocated---a fraction of what 8--16~GW of new nuclear capacity
+would require.
+\end{riskbox}
+
+The EIB invested a record EUR~100 billion across Europe in 2025
+(up from EUR~89 billion in 2024), with 57\% directed to green
+projects. Spain led individual country allocations at EUR~13.8
+billion. Italy's share was not separately reported in available
+data.
+
+% =============================================================================
+% SECTION 9: KPI DASHBOARD
+% =============================================================================
+\section{KPI Dashboard}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Key Performance Indicators: Italy vs.\ European Peers.}
+\label{tab:kpi-dashboard}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{KPI} & \textbf{Italy} & \textbf{Best Peer}
+  & \textbf{EU Avg.} & \textbf{Trend} \\
+\midrule
+RE electricity share (\%, 2024)
+  & 41.2 & 88.4 (DK) & 47 & \trend{+} \\
+GHG reduction vs.\ 1990 (\%)
+  & $-26$ & $-50$ (UK) & $\sim$$-33$ & \trend{+} \\
+RE capacity (GW, 2024)
+  & 76.6 & 190 (DE) & -- & \trend{+} \\
+Solar PV added (GW, 2024)
+  & 6.8 & 15.9 (DE) & -- & \trend{+} \\
+Offshore wind (GW)
+  & $<$0.5 & 16 (UK) & -- & \trend{-} \\
+Grid-scale BESS added (GWh, 2024)
+  & 3.4 & 3.4 (IT) & -- & \trend{+} \\
+BEV share (\%, 2025)
+  & 6 & 96 (NO) & 19 & \trend{-} \\
+Heat pump stock (M units)
+  & 4.2 & 6.5 (FR) & -- & \trend{=} \\
+CO$_2$ per capita (tCO$_2$eq)
+  & 5.5--6 & 5.6 (UK) & $\sim$7 & \trend{+} \\
+Electrolyzer capacity (MW)
+  & minimal & $\sim$330 (DE) & -- & \trend{-} \\
+Coal share of generation
+  & $<$3\% & 0\% (SE, DK) & -- & \trend{+} \\
+Transport emissions vs.\ 1990
+  & +7\% & -- & declining & \trend{-} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+% SECTION 10: WHAT WORKED / AREAS TO MONITOR
+% =============================================================================
+\section{What Worked / Areas to Monitor}
+
+\subsection{What Worked}
+
+\begin{keymetricbox}[Strengths]
+\begin{enumerate}[label=\textcolor{msgreen}{\ding{51}}, leftmargin=2em,
+  itemsep=4pt]
+\item \textbf{Power sector decarbonization:} $-64$\% emissions since
+  1990; coal near-eliminated; renewables at 41.2\% of demand.
+\item \textbf{Solar PV acceleration:} 6.8~GW added in 2024---the best
+  year on record, with the utility-scale segment growing strongly.
+\item \textbf{Grid-scale storage leadership:} European record for BESS
+  deployment in 2024 (3.4~GWh grid-scale, 15$\times$ growth).
+\item \textbf{Heat pump market resilience:} Second-largest installed
+  stock in Europe (4.2M units), modest decline vs.\ sharp drops
+  elsewhere.
+\item \textbf{Low per-capita emissions:} At 5.5--6~tCO$_2$eq, Italy
+  performs well vs.\ Germany (8.2) and approaches UK levels (5.6).
+\item \textbf{Strategic positioning:} SoutH2 corridor, nuclear draft
+  law, and Mediterranean energy hub ambitions show forward thinking.
+\item \textbf{Industrial emissions reduction:} $-46$\% since 1990 in
+  the industrial sector demonstrates sustained structural change.
+\end{enumerate}
+\end{keymetricbox}
+
+\subsection{Areas to Monitor}
+
+\begin{riskbox}
+\begin{enumerate}[label=\textcolor{msred}{\ding{55}}, leftmargin=2em,
+  itemsep=4pt]
+\item \textbf{Transport emissions crisis:} +7\% vs.\ 1990; 28--30\%
+  of national total; Effort Sharing ceilings breached since 2021.
+\item \textbf{EV adoption gap:} 6\% BEV share vs.\ 19\% EU average;
+  subsidies discontinued; charging infrastructure insufficient.
+\item \textbf{Offshore wind absence:} $<$0.5~GW vs.\ 16~GW (UK);
+  permitting and floating technology deployment delayed.
+\item \textbf{PNIEC ambition gap:} Projected 40.6\% ESR reduction
+  vs.\ 43.7\% obligation; 100~MtCO$_2$eq cumulative shortfall.
+\item \textbf{Hydrogen delivery risk:} SoutH2 pipeline capacity
+  (4~Mtpa) vs.\ projected North African supply
+  (330,000~tonnes by 2030).
+\item \textbf{Nuclear timeline uncertainty:} SMR commercial
+  availability not expected before early 2030s; parliamentary
+  approval pending.
+\item \textbf{RE deployment pace:} 7.5~GW/year in 2024 vs.\
+  approximately 10~GW/year needed to reach 131~GW by 2030.
+\item \textbf{Gas lock-in risk:} 4 new gas plants (3,400~MW)
+  approved as transition capacity; potential stranded asset risk.
+\end{enumerate}
+\end{riskbox}
+
+% =============================================================================
+% SECTION 11: RISK FACTORS
+% =============================================================================
+\section{Risk Factors}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Key risk factors for Italy's decarbonization pathway.}
+\label{tab:risks}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X
+  >{\centering\arraybackslash}p{2cm}@{}}
+\toprule
+\textbf{Risk} & \textbf{Description} & \textbf{Severity} \\
+\midrule
+Permitting bottleneck &
+  Insufficient pace of RE project approvals to meet 10~GW/yr
+  target; NIMBY opposition increasing & High \\
+\addlinespace
+Grid inadequacy &
+  Transmission constraints between North and South; Sardinia
+  isolation; EUR~3.7bn Tyrrhenian Link on critical path & High \\
+\addlinespace
+ESR non-compliance &
+  Cumulative 100~MtCO$_2$eq shortfall 2021--2030 at EUR~15bn
+  estimated cost; transport sector driving exceedance & High \\
+\addlinespace
+Gas dependency &
+  Italy imports $>$90\% of natural gas; 4 new gas plants
+  approved; LNG terminal expansion locks in fossil
+  infrastructure & Medium \\
+\addlinespace
+Nuclear execution &
+  SMR technology unproven at commercial scale; parliamentary
+  uncertainty; public opposition legacy from 1987 and 2011
+  referenda & Medium \\
+\addlinespace
+Hydrogen viability &
+  EU missed 6~GW 2024 electrolyzer target by 10$\times$;
+  North African supply uncertain; pipeline ROI depends on
+  volumes & Medium \\
+\addlinespace
+Policy instability &
+  Superbonus ended; BEV subsidies discontinued; frequent
+  regulatory changes erode investor confidence & Medium \\
+\addlinespace
+Climate physical risk &
+  Increasing heat waves boost cooling demand (+2.2\% electricity
+  in 2024); drought impacts hydro variability & Low--Med \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+% SECTION 12: CONCLUSIONS AND RECOMMENDATIONS
+% =============================================================================
+\section{Conclusions and Recommendations}
+
+\subsection{Assessment}
+
+Italy occupies a paradoxical position in Europe's energy transition.
+Its power sector has decarbonized faster than most peers ($-64\%$
+since 1990), its per-capita emissions are among the lowest in Western
+Europe, and it is deploying grid-scale battery storage at a
+European-leading pace. However, the transport sector is moving in the
+wrong direction, EV adoption is alarmingly low, offshore wind is
+virtually absent, and the country is projected to miss its binding EU
+Effort Sharing targets by a wide margin.
+
+The government's long-term bets---nuclear revival and Mediterranean
+hydrogen hub status---are strategically sound but temporally
+mismatched with the 2030 urgency. Neither nuclear SMRs nor the SoutH2
+corridor will deliver material volumes before the mid-2030s at the
+earliest.
+
+\subsection{Recommendations}
+
+\begin{enumerate}[label=\textcolor{msblue}{\arabic*.}, leftmargin=2em,
+  itemsep=6pt]
+
+\item \textbf{Emergency transport electrification plan:} Reinstate
+  and expand BEV purchase incentives; set binding charging
+  infrastructure targets (100,000+ public chargers by 2030);
+  implement congestion-based road pricing in major cities.
+
+\item \textbf{Accelerate RE permitting:} Implement a one-stop-shop
+  permitting authority with binding 12-month approval timelines;
+  expand the Aree Idonee framework to increase suitable land
+  availability.
+
+\item \textbf{Offshore wind industrialization:} Launch dedicated
+  floating offshore wind tenders for Mediterranean sites; target
+  5~GW by 2032; establish port infrastructure and supply chain
+  in Southern Italy.
+
+\item \textbf{Grid investment acceleration:} Prioritize Tyrrhenian
+  Link completion; expand North-South HVDC corridors; allocate
+  EUR~5--8 billion annually to grid modernization.
+
+\item \textbf{Building decarbonization:} Extend heat pump incentives
+  (replacing Superbonus with targeted, long-term support); mandate
+  heat pump installation in new buildings and major renovations.
+
+\item \textbf{Hydrogen realism:} Focus near-term hydrogen investment
+  on hard-to-abate industrial clusters (Taranto, Augusta); align
+  SoutH2 timeline expectations with realistic North African
+  production schedules.
+
+\item \textbf{Nuclear governance:} Establish the independent Nuclear
+  Safety Authority as a priority; fast-track parliamentary approval;
+  allocate meaningful R\&D funding beyond the current EUR~20M/year.
+
+\item \textbf{Carbon pricing signal:} Prepare for ETS2 (buildings
+  and transport, 2027) with complementary social measures to protect
+  vulnerable households; use revenues for green transition funding.
+
+\end{enumerate}
+
+% =============================================================================
+% SECTION 13: SOURCES AND METHODOLOGY
+% =============================================================================
+\section{Sources and Methodology}
+
+\subsection{Data Collection}
+
+This report was compiled on 08 February 2026 using web-based research
+across official institutional sources, industry databases, and
+peer-reviewed analyses. All quantitative claims are sourced from the
+references listed below. Where data points could not be independently
+verified, they are flagged with confidence indicators.
+
+\subsection{Confidence Levels}
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item \textbf{Verified} (multiple sources confirm): Italy's 2024
+  electricity demand (312.3~TWh), RE share (41.2\%), RE capacity
+  (76.6~GW), solar additions (6.8~GW), BESS deployment (6.0~GWh
+  total, 3.4~GWh grid-scale).
+\item \textbf{Reported} (single reputable source): Emissions estimate
+  of 376~MtCO$_2$eq for 2024 (ISPRA preliminary); BEV market share
+  6\% for Italy in 2025 (ICCT/ACEA).
+\item \textbf{Uncertain}: Exact clean energy investment figures by
+  country (methodologies vary across IEA, BNEF, and national
+  sources); Italy's electrolyzer installed capacity (not separately
+  reported in available data).
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+\item 2024 emissions data is preliminary (ISPRA final inventory
+  is typically published mid-year of the following year).
+\item Country-level clean energy investment comparisons are
+  indicative due to varying definitions across IEA, BNEF, and
+  national statistical offices.
+\item Offshore wind capacity for Italy is estimated from multiple
+  sources; official figures vary.
+\item Hydrogen electrolyzer data at the country level is sparse
+  for smaller markets including Italy.
+\item Heat pump sales figures for Germany in 2024 are reported as
+  a percentage change without a consistent absolute base across
+  all sources consulted.
+\item Historical emissions data points in Figure~\ref{fig:emissions-trajectory}
+  are simplified for trend visualization.
+\end{itemize}
+
+\subsection{Primary Sources}
+
+\begingroup
+\small
+\begin{enumerate}[leftmargin=2em, itemsep=1pt, label={[\arabic*]}]
+\item ISPRA, ``Greenhouse gas emissions: 26\% lower in 2023 than
+  in 1990,''
+  \url{https://www.isprambiente.gov.it/en/news/greenhouse-gas-emissions-26-lower-in-2023-than-in-1990}
+\item Terna, ``Electricity consumption increases by 2.2\% in 2024,''
+  \url{https://www.terna.it/en/media/press-releases/detail/electricity-consumption-2024}
+\item European Commission, ``Italy---Final updated NECP 2021--2030
+  (submitted in 2024),''
+  \url{https://commission.europa.eu/publications/italy-final-updated-necp-2021-2030-submitted-2024_en}
+\item ECCO Climate, ``Italian Energy and Climate Plan 2024: the
+  report card,''
+  \url{https://eccoclimate.org/necp-2024-the-report-card-by-ecco/}
+\item World Nuclear News, ``Italian government introduces draft
+  bill on nuclear energy,''
+  \url{https://www.world-nuclear-news.org/articles/italian-government-introduces-draft-bill-on-nuclear-energy}
+\item pv magazine, ``Italy installed 6.8~GW of solar in 2024,''
+  \url{https://www.pv-magazine.com/2025/02/20/italy-adds-6-8-gw-of-solar-in-2024/}
+\item SolarPower Europe / EASE, ``European battery storage grows
+  15\% in 2024,''
+  \url{https://www.solarpowereurope.org/press-releases/new-report-european-battery-storage-grows-15-in-2024-eu-energy-storage-action-plan-needed}
+\item ICCT, ``Europe's battery electric car market closes 2025
+  at a 19\% average,''
+  \url{https://theicct.org/pr-europe-battery-electric-market-closes-2025-19-average/}
+\item ACEA, ``New car registrations: +0.8\% in 2024;
+  battery-electric 13.6\% market share,''
+  \url{https://www.acea.auto/pc-registrations/new-car-registrations-0-8-in-2024-battery-electric-13-6-market-share/}
+\item EHPA, ``Why heat pump sales dropped in 2024,''
+  \url{https://www.ehpa.org/wp-content/uploads/2025/03/Pump-it-down_why-heat-pump-sales-dropped-in-2024_EHPA-2025.pdf}
+\item Ember, ``Germany sets new record for renewable power,''
+  \url{https://ember-energy.org/latest-insights/germany-sets-new-record-for-renewable-power/}
+\item Red El\'{e}ctrica, ``Electricity generation from renewable
+  energies in Spain grows by 10.3\% in 2024,''
+  \url{https://www.ree.es/en/press-office/news/press-release/2025/03/electricity-generation-from-renewable-energies-in-spain-grows-by-10-3-in-2024-reaching-record-levels}
+\item Invest in Denmark, ``Denmark \#1 in share of renewables in
+  net electricity generation for 2024,''
+  \url{https://investindk.com/insights/denmark-1-in-share-of-renewables-in-net-electricity-generation-for-2024-in-the-eu}
+\item IEA, ``Sweden 2024---Executive Summary,''
+  \url{https://www.iea.org/reports/sweden-2024/executive-summary}
+\item EIA, ``France's increase in nuclear and hydropower in 2024,''
+  \url{https://www.eia.gov/todayinenergy/detail.php?id=65785}
+\item SoutH2 Corridor, \url{https://www.south2corridor.net/}
+\item IEA, ``World Energy Investment 2025---European Union,''
+  \url{https://www.iea.org/reports/world-energy-investment-2025/european-union}
+\item BloombergNEF, ``Global Energy Transition Investment Reached
+  Record \$2.3 Trillion in 2025,''
+  \url{https://about.bnef.com/insights/clean-energy/bloombergnef-finds-global-energy-transition-investment-reached-record-2-3-trillion-in-2025-up-8-from-2024/}
+\item EDGAR, ``GHG emissions of all world countries, 2024 report,''
+  \url{https://edgar.jrc.ec.europa.eu/report_2024}
+\item European Hydrogen Observatory, ``The European hydrogen
+  market landscape---November 2024,''
+  \url{https://observatory.clean-hydrogen.europa.eu/}
+\item IEA, ``Global Hydrogen Review 2025---Executive Summary,''
+  \url{https://www.iea.org/reports/global-hydrogen-review-2025/executive-summary}
+\item Beyond Fossil Fuels, ``Europe's Coal Exit,''
+  \url{https://beyondfossilfuels.org/europes-coal-exit/}
+\item Clean Energy Wire, ``Italy moves on green transition, but
+  fossil ties remain tight,''
+  \url{https://www.cleanenergywire.org/factsheets/clew-guide-italy-moves-green-transition-fossil-ties-remain-tight}
+\item Chambers and Partners, ``Renewable Energy 2025---Netherlands,''
+  \url{https://practiceguides.chambers.com/practice-guides/renewable-energy-2025/netherlands/trends-and-developments}
+\item Visual Capitalist, ``Ranked: G20 Greenhouse Gas Emissions
+  per Capita (1990--2024),''
+  \url{https://www.visualcapitalist.com/ranked-g20-greenhouse-gas-emissions-per-capita-1990-2024/}
+\end{enumerate}
+\endgroup
+
+\vspace{1cm}
+
+\begin{center}
+\textcolor{msgray}{\rule{0.6\textwidth}{0.5pt}}\\[0.5em]
+\textcolor{msgray}{\small\textbf{Convergio Think Tank} | Energy \&
+  Climate Research Division}\\[0.3em]
+\textcolor{msgray}{\small Report compiled 08 February 2026 |
+  Data cutoff: 08 February 2026}\\[0.3em]
+\textcolor{msgray}{\tiny This report is for informational purposes
+  only and does not constitute investment advice. Convergio Think Tank
+  assumes no liability for decisions made based on this document.}
+\end{center}
+
+\end{document}

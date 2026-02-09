@@ -1,0 +1,259 @@
+% =============================================================================
+% CTT Report: Italy's Energy System -- Current State Assessment
+% =============================================================================
+
+\section{Italy's Energy System: Current State Assessment}
+
+\subsection{Electricity Generation and Consumption}
+
+Italy's electricity system served 312~TWh of consumption in 2024,
+with net domestic production of 264~TWh (+2.7\% vs 2023) covering
+approximately 84\% of demand. The remaining 16\% was met through
+net imports, predominantly from France and Switzerland
+\confidence{Verified -- Terna}.
+
+\begin{table}[H]
+\centering
+\caption{Italy Electricity System Key Metrics (2024 Baseline)}
+\label{tab:electricity-baseline}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{2024} & \textbf{vs 2023} &
+  \textbf{Trend} \\
+\midrule
+Total consumption (TWh) & 312.0 & +2.2\% & \up \\
+Net domestic production (TWh) & 264.0 & +2.7\% & \up \\
+Renewable share of demand (\%) & 41.2 & +4.2 pp & \up \\
+Fossil share of electricity (\%) & 51.0 & -- & \down \\
+Total renewable capacity (GW) & 76.6 & +7.5 GW & \up \\
+Solar PV installed (GW) & 37.1 & +5.7 GW & \up \\
+Wind installed (GW) & 13.0 & +0.8 GW & \up \\
+New renewable capacity added (MW) & 7,480 & +29\% & \up \\
+Storage capacity (MW / MWh) & 5,565 / 12,942 & +2.1 GW & \up \\
+Active PV installations (units) & 1,875,870 & +280,425 & \up \\
+\bottomrule
+\end{tabularx}
+\smallskip
+\footnotesize\textit{Source: Terna (2024 annual report);
+  Ember electricity data.}
+\end{table}
+
+The year 2024 marked a watershed: for the first six months, renewable
+generation exceeded fossil fuel generation for the first time in
+Italian history, reaching a 43.8\% share of demand versus 34.9\%
+in H1~2023. On 22 June 2024 at 13:00--14:00, the hourly renewable
+production record was set at 33.2~GW \confidence{Verified -- Terna}.
+Double-digit growth in hydropower (+30\%) and solar (+19\%) drove
+the annual renewable production increase of 13\%, with solar reaching
+an all-time record above 36~TWh. Coal generation collapsed by 77.3\%.
+
+% --- Electricity Mix Chart ---
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked,
+    width=14cm,
+    height=8cm,
+    bar width=18pt,
+    ymin=0,
+    ymax=110,
+    ylabel={\textsf{Share of Electricity Demand (\%)}},
+    xlabel={\textsf{Year}},
+    symbolic x coords={2019, 2020, 2021, 2022, 2023, 2024},
+    xtick=data,
+    legend style={
+      at={(0.5,-0.18)},
+      anchor=north,
+      legend columns=4,
+      font=\small\sffamily,
+      draw=none,
+    },
+    every axis y label/.style={
+      at={(ticklabel* cs:1.02)},
+      anchor=south,
+      font=\sffamily\small,
+    },
+    every axis x label/.style={
+      at={(ticklabel* cs:0.5)},
+      anchor=north,
+      yshift=-8pt,
+      font=\sffamily\small,
+    },
+    tick label style={font=\sffamily\small},
+    grid=major,
+    grid style={gray!20},
+    area style,
+]
+% Renewables (approximated from Terna/Ember data)
+\addplot[fill=cttgreen!70, draw=cttgreen!90] coordinates {
+    (2019,35) (2020,38) (2021,36) (2022,31) (2023,37) (2024,41.2)
+};
+% Gas
+\addplot[fill=cttorange!60, draw=cttorange!80] coordinates {
+    (2019,42) (2020,40) (2021,45) (2022,47) (2023,44) (2024,40)
+};
+% Coal
+\addplot[fill=cttgray!60, draw=cttgray!80] coordinates {
+    (2019,5) (2020,4) (2021,5) (2022,7) (2023,5) (2024,1.5)
+};
+% Oil and Other
+\addplot[fill=cttred!40, draw=cttred!60] coordinates {
+    (2019,2) (2020,2) (2021,2) (2022,2) (2023,2) (2024,1.5)
+};
+% Net Imports
+\addplot[fill=cttlightblue, draw=cttblue!40] coordinates {
+    (2019,16) (2020,16) (2021,12) (2022,13) (2023,12) (2024,16)
+};
+\legend{Renewables, Natural Gas, Coal, Oil/Other, Net Imports}
+\end{axis}
+\end{tikzpicture}
+\caption{Italy Electricity Supply Mix by Source, 2019--2024
+  (\% of demand). \textit{Note: Values are approximated from
+  Terna and Ember published data; minor balancing residuals omitted.}}
+\label{fig:elec-mix}
+\end{figure}
+
+\subsection{Greenhouse Gas Emissions Profile}
+
+Italy's total GHG emissions reached 385~\mtco{} in 2023, a 26.4\%
+reduction versus the 1990 baseline and a 6.8\% decline from 2022
+(413~\mtco{}). However, the declining trend since 2008 is partly
+explained by the economic recession's impact on industrial output
+and energy demand, rather than purely structural decarbonization
+\confidence{Verified -- ISPRA NID 2025}.
+
+\begin{table}[H]
+\centering
+\caption{Italy GHG Emissions by Sector (2023)}
+\label{tab:ghg-sectors}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Sector} & \textbf{Share (\%)} &
+  \textbf{Approx. \mtco{}} & \textbf{vs 1990} \\
+\midrule
+Transport & 28 & 109 & \up\ +7\% \\
+Energy Production & 21 & 81 & \down\ $-$64\% \\
+Residential & 18 & 69 & -- \\
+Manufacturing Industry & 13 & 50 & \down \\
+Agriculture & $\sim$7 & $\sim$27 & \down \\
+Waste & $\sim$4 & $\sim$15 & \down \\
+Other & $\sim$9 & $\sim$34 & -- \\
+\midrule
+\textbf{Total} & \textbf{100} & \textbf{385} &
+  \textbf{\down\ $-$26.4\%} \\
+\bottomrule
+\end{tabularx}
+\smallskip
+\footnotesize\textit{Source: ISPRA National Inventory Document 2025
+  (data year 2023). Transport emissions from ISPRA transport
+  indicators (108,994~kt CO\textsubscript{2}eq). Percentages
+  from ISPRA sector breakdown.}
+\end{table}
+
+\begin{riskbox}
+Transport is the only major sector where emissions have increased
+since 1990 (+7\%), driven by road transport which accounts for
+92.6\% of sector emissions. Italy has exceeded its EU Effort
+Sharing annual emission allocation in three consecutive years:
+by 5.5~\mtco{} in 2021, 5.4~\mtco{} in 2022, and
+8.2~\mtco{} in 2023. The widening gap signals structural
+non-compliance risk. \confidence{Verified -- ISPRA}
+\end{riskbox}
+
+\subsection{Energy Import Dependency}
+
+Italy's energy import dependency stands at 74.8\%, the highest
+among major EU economies \confidence{Reported -- IEA}.
+Gas constitutes 42\% of total energy supply (94\% imported),
+oil 33\% (92\% imported), and all coal is imported. This
+structural dependency creates both a security vulnerability and
+a strong economic incentive for domestic renewable deployment.
+
+\begin{table}[H]
+\centering
+\caption{Italy Primary Energy Supply Structure}
+\label{tab:energy-supply}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Source} & \textbf{Share of TES} &
+  \textbf{Import Share} & \textbf{Trend} \\
+\midrule
+Natural Gas & 42\% & 94\% & \down\ declining \\
+Oil & 33\% & 92\% & \down\ declining \\
+Renewables & $\sim$20\% & 0\% & \up\ growing \\
+Coal & $\sim$3\% & 100\% & \down\ phase-out \\
+Other & $\sim$2\% & varies & \neutral \\
+\midrule
+\textbf{Total Import Dependency} & -- & \textbf{74.8\%} &
+  \down \\
+\bottomrule
+\end{tabularx}
+\smallskip
+\footnotesize\textit{Source: IEA Italy 2023 Review;
+  Eurostat energy balances.}
+\end{table}
+
+\subsection{Renewable Capacity and Deployment Trends}
+
+% --- Renewable Capacity Growth Chart ---
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=14cm,
+    height=7cm,
+    bar width=14pt,
+    ymin=0,
+    ymax=10000,
+    ylabel={\textsf{New Capacity Added (MW)}},
+    xlabel={\textsf{Year}},
+    symbolic x coords={2020, 2021, 2022, 2023, 2024},
+    xtick=data,
+    legend style={
+      at={(0.98,0.95)},
+      anchor=north east,
+      font=\small\sffamily,
+      draw=none,
+    },
+    tick label style={font=\sffamily\small},
+    every axis y label/.style={font=\sffamily\small},
+    every axis x label/.style={font=\sffamily\small, yshift=-6pt},
+    grid=major,
+    grid style={gray!20},
+    nodes near coords,
+    nodes near coords style={font=\sffamily\tiny, above},
+    every node near coord/.append style={yshift=2pt},
+]
+% Solar
+\addplot[fill=cttgold!70, draw=cttgold] coordinates {
+    (2020,750) (2021,940) (2022,2500) (2023,5234) (2024,5650)
+};
+% Wind
+\addplot[fill=cttteal!70, draw=cttteal] coordinates {
+    (2020,200) (2021,410) (2022,500) (2023,570) (2024,830)
+};
+% Other RE
+\addplot[fill=cttgreen!50, draw=cttgreen] coordinates {
+    (2020,200) (2021,250) (2022,300) (2023,396) (2024,1000)
+};
+\legend{Solar PV, Wind, Other RE + Storage}
+\end{axis}
+\end{tikzpicture}
+\caption{Annual Renewable Capacity Additions in Italy, 2020--2024 (MW).
+  \textit{Note: 2024 total of 7,480~MW per Terna; component split
+  is approximate based on Terna monthly reports. ``Other RE''
+  includes hydro, bioenergy, geothermal, and storage additions.}}
+\label{fig:re-additions}
+\end{figure}
+
+Solar PV dominates new capacity additions, with 37.1~GW installed
+as of end-2024 across nearly 1.88 million systems. Wind capacity
+stands at 13~GW, constrained by longer permitting timelines
+(averaging 5--7 years for onshore projects). The storage sector
+saw notable acceleration: 2.1~GW of new storage capacity was
+installed in 2024, bringing totals to 5,565~MW / 12,942~MWh
+\confidence{Verified -- Terna}.
+
+\clearpage
