@@ -3,3 +3,5 @@ target/
 __pycache__/
 *.so
 *.pyc
+report_dashboard.html
+examples/demo_output.json
