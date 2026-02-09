@@ -10,11 +10,11 @@ impl LauncherPanel {
         // Scenario selector
         ui.horizontal(|ui| {
             ui.label("Select Scenario:");
-            
+
             // Collect scenario names to avoid borrow checker issues
             let scenario_names: Vec<String> = self.scenarios.keys().cloned().collect();
             let selected_text = self.selected_scenario.as_deref().unwrap_or("-- Select --");
-            
+
             egui::ComboBox::from_id_source("scenario_selector")
                 .selected_text(selected_text)
                 .show_ui(ui, |ui| {

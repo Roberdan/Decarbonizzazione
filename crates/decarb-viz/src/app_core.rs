@@ -1,9 +1,12 @@
 //! Main application structure for DecarbPlatform visualization
 
-use egui::{Context, TopBottomPanel, CentralPanel, menu};
-use crate::widgets::{TimeSeriesChart, TimeSeries};
-use crate::panels::{ComparisonPanel, ScenarioData, EnergyMixChart, LauncherPanel, MetricsDashboard};
-use decarb_core::{Scenario, SimulationConfig, TimeHorizon, EnergySystem, EnergySource};
+use crate::panels::{
+    ComparisonPanel, EnergyMixChart, LauncherPanel, MetricsDashboard, ScenarioData,
+};
+use crate::widgets::{TimeSeries, TimeSeriesChart};
+use decarb_core::{EnergySource, EnergySystem, Scenario, SimulationConfig, TimeHorizon};
+#[allow(unused_imports)]
+use egui::{menu, CentralPanel, Context, TopBottomPanel};
 
 /// Active view in the application
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,7 +40,8 @@ impl Default for DecarbApp {
         // Add sample emissions data
         let mut emissions = TimeSeries::new("Total Emissions");
         for hour in 0..24 {
-            let value = 1000.0 - (hour as f64 * 20.0) + (hour as f64 * 10.0 * (hour as f64 * 0.1).sin());
+            let value =
+                1000.0 - (hour as f64 * 20.0) + (hour as f64 * 10.0 * (hour as f64 * 0.1).sin());
             emissions.add_point(hour as f64, value);
         }
         chart.add_series(emissions);
@@ -52,14 +56,14 @@ impl Default for DecarbApp {
 
         // Create demo comparison panel with sample scenarios
         let mut comparison_panel = ComparisonPanel::new();
-        
+
         // Scenario A: Baseline
         let mut emissions_a = Vec::new();
         for year in 0..10 {
             emissions_a.push(1000.0 - (year as f64 * 50.0));
         }
         comparison_panel.add_scenario(ScenarioData::new("Baseline", emissions_a));
-        
+
         // Scenario B: Aggressive Reduction
         let mut emissions_b = Vec::new();
         for year in 0..10 {
@@ -78,7 +82,7 @@ impl Default for DecarbApp {
 
         // Create launcher panel with demo scenarios
         let mut launcher_panel = LauncherPanel::new();
-        
+
         // Add demo scenario 1: Baseline
         let scenario1 = Scenario {
             id: "baseline".to_string(),
@@ -101,7 +105,7 @@ impl Default for DecarbApp {
             },
         };
         launcher_panel.add_scenario(scenario1);
-        
+
         // Add demo scenario 2: Net Zero
         let scenario2 = Scenario {
             id: "netzero".to_string(),
@@ -147,4 +151,3 @@ impl DecarbApp {
         Self::default()
     }
 }
-

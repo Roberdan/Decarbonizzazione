@@ -45,7 +45,7 @@ impl SimulationEngine for ItalianGridEngine {
             .energy_system
             .sources
             .iter()
-            .map(|s| Self::emission_for_source(s))
+            .map(Self::emission_for_source)
             .sum::<f64>()
             / n_sources;
 
@@ -55,8 +55,14 @@ impl SimulationEngine for ItalianGridEngine {
         let mut metadata = HashMap::new();
         metadata.insert("engine".to_string(), "ItalianGridEngine".to_string());
         metadata.insert("years".to_string(), format!("{}", years));
-        metadata.insert("avg_ef_kg_per_kwh".to_string(), format!("{:.4}", avg_emission));
-        metadata.insert("generation_twh".to_string(), format!("{:.0}", base_twh * years));
+        metadata.insert(
+            "avg_ef_kg_per_kwh".to_string(),
+            format!("{:.4}", avg_emission),
+        );
+        metadata.insert(
+            "generation_twh".to_string(),
+            format!("{:.0}", base_twh * years),
+        );
 
         let result = SimulationResult {
             total_emissions_kg_co2: total_emissions_kg,
@@ -222,16 +228,19 @@ async fn main() {
     // ── 4. Results table ──
     let w = 80;
     println!("┌{:─<1$}┐", "", w - 2);
+    println!("│{:^1$}│", "SCENARIO COMPARISON — Italy 2024-2050", w - 2);
     println!(
-        "│{:^1$}│",
-        "SCENARIO COMPARISON — Italy 2024-2050", w - 2
+        "├{:─<22}┬{:─<15}┬{:─<15}┬{:─<12}┬{:─<11}┤",
+        "", "", "", "", ""
     );
-    println!("├{:─<22}┬{:─<15}┬{:─<15}┬{:─<12}┬{:─<11}┤", "", "", "", "", "");
     println!(
         "│ {:<20} │ {:>13} │ {:>13} │ {:>10} │ {:>9} │",
         "Scenario", "Emissions", "Cost", "€/tCO₂", "Sources"
     );
-    println!("├{:─<22}┼{:─<15}┼{:─<15}┼{:─<12}┼{:─<11}┤", "", "", "", "", "");
+    println!(
+        "├{:─<22}┼{:─<15}┼{:─<15}┼{:─<12}┼{:─<11}┤",
+        "", "", "", "", ""
+    );
 
     let baseline = results[0].1.total_emissions_kg_co2;
 
@@ -252,7 +261,10 @@ async fn main() {
             scenario.energy_system.sources.len()
         );
     }
-    println!("└{:─<22}┴{:─<15}┴{:─<15}┴{:─<12}┴{:─<11}┘", "", "", "", "", "");
+    println!(
+        "└{:─<22}┴{:─<15}┴{:─<15}┴{:─<12}┴{:─<11}┘",
+        "", "", "", "", ""
+    );
     println!();
 
     // ── 5. Reduction chart ──
@@ -263,10 +275,7 @@ async fn main() {
         let bar_len = (pct / 1.5).min(40.0) as usize;
         let bar: String = "█".repeat(bar_len);
         let light: String = "░".repeat(40 - bar_len);
-        println!(
-            "  {:<20} │{}{} {:>5.1}%",
-            scenario.name, bar, light, pct
-        );
+        println!("  {:<20} │{}{} {:>5.1}%", scenario.name, bar, light, pct);
     }
     println!();
 

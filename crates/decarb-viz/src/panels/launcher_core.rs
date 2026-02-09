@@ -7,7 +7,6 @@
 //! - Progress bar with live OTel metrics
 
 use decarb_core::{Scenario, SimulationConfig, SimulationResult};
-use egui::Ui;
 use std::collections::HashMap;
 
 /// Progress state for simulation execution
@@ -77,12 +76,12 @@ impl LauncherPanel {
             return Err(format!("Scenario '{}' not found", name));
         }
         self.selected_scenario = Some(name.to_string());
-        
+
         // Update YAML params with selected scenario's config
         if let Some(scenario) = self.scenarios.get(name) {
             self.yaml_params = self.scenario_to_yaml(scenario);
         }
-        
+
         Ok(())
     }
 
@@ -115,9 +114,9 @@ impl LauncherPanel {
                     })?
                 }
                 "optimize_costs" => {
-                    optimize_costs = parts[1].parse().map_err(|_| {
-                        format!("Invalid boolean for optimize_costs: {}", parts[1])
-                    })?
+                    optimize_costs = parts[1]
+                        .parse()
+                        .map_err(|_| format!("Invalid boolean for optimize_costs: {}", parts[1]))?
                 }
                 _ => {}
             }
@@ -197,4 +196,3 @@ impl LauncherPanel {
         &self.status_message
     }
 }
-

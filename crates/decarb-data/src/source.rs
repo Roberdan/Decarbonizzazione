@@ -7,7 +7,7 @@ use thiserror::Error;
 pub enum DataSourceError {
     #[error("Fetch failed: {0}")]
     FetchFailed(String),
-    
+
     #[error("Parse error: {0}")]
     ParseError(String),
 }
@@ -30,20 +30,20 @@ pub trait DataSource: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     struct MockSource;
-    
+
     #[async_trait::async_trait]
     impl DataSource for MockSource {
         async fn fetch(&self) -> Result<Vec<DataRecord>, DataSourceError> {
             Ok(vec![])
         }
-        
+
         fn source_name(&self) -> &str {
             "mock"
         }
     }
-    
+
     #[tokio::test]
     async fn test_mock_source() {
         let source = MockSource;

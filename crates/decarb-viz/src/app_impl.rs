@@ -1,6 +1,6 @@
-use super::*;
-use egui::{Context, TopBottomPanel, CentralPanel, menu};
 use super::core::AppView;
+use super::*;
+use egui::{menu, CentralPanel, Context, TopBottomPanel};
 
 impl DecarbApp {
     /// Get the current status message
@@ -99,29 +99,29 @@ impl DecarbApp {
                         ui.heading("DecarbPlatform Visualization");
                         ui.add_space(20.0);
                     });
-                    
+
                     ui.separator();
                     ui.add_space(10.0);
-                    
+
                     // Render the time series chart widget
                     self.demo_chart.ui(ui);
-                },
+                }
                 AppView::ScenarioComparison => {
                     // Render comparison panel
                     self.comparison_panel.ui(ui);
-                },
+                }
                 AppView::EnergyMix => {
                     // Render energy mix chart
                     self.energy_mix_chart.ui(ui);
-                },
+                }
                 AppView::Launcher => {
                     // Render launcher panel
                     self.launcher_panel.ui(ui);
-                },
+                }
                 AppView::Metrics => {
                     // Render metrics dashboard
                     self.metrics_dashboard.ui(ui);
-                },
+                }
             }
         });
     }

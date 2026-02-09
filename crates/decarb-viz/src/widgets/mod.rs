@@ -4,4 +4,4 @@
 
 pub mod time_series;
 
-pub use time_series::{TimeSeriesChart, TimeSeries};
+pub use time_series::{TimeSeries, TimeSeriesChart};

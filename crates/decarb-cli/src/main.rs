@@ -57,35 +57,35 @@ async fn main() -> Result<()> {
 async fn run_scenario(scenario_path: PathBuf) -> Result<()> {
     // Initialize telemetry
     println!("Initializing telemetry...");
-    
+
     // Read scenario file
     let scenario_content = std::fs::read_to_string(&scenario_path)
         .with_context(|| format!("Failed to read scenario file: {:?}", scenario_path))?;
-    
+
     // Parse YAML
-    let _scenario: serde_json::Value = serde_yaml::from_str(&scenario_content)
-        .context("Failed to parse scenario YAML")?;
-    
+    let _scenario: serde_json::Value =
+        serde_yaml::from_str(&scenario_content).context("Failed to parse scenario YAML")?;
+
     println!("Running scenario from: {:?}", scenario_path);
     println!("✓ Scenario execution completed (integration with decarb-engine)");
-    
+
     Ok(())
 }
 
 /// Validate a scenario YAML file
 async fn validate_scenario(scenario_path: PathBuf) -> Result<()> {
     println!("Validating scenario: {:?}", scenario_path);
-    
+
     // Read scenario file
     let scenario_content = std::fs::read_to_string(&scenario_path)
         .with_context(|| format!("Failed to read scenario file: {:?}", scenario_path))?;
-    
+
     // Parse YAML to validate structure
     let _scenario: serde_json::Value = serde_yaml::from_str(&scenario_content)
         .context("Failed to parse scenario YAML - invalid format")?;
-    
+
     println!("✓ Scenario is valid");
-    
+
     Ok(())
 }
 

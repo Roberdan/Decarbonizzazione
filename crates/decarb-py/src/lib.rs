@@ -17,10 +17,10 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<types::PySimulationResult>()?;
     m.add_class::<types::PyTimeHorizon>()?;
     m.add_class::<types::PyEnergySystem>()?;
-    
+
     // Register bridge
     m.add_class::<bridge::RustSimulationEngine>()?;
-    
+
     Ok(())
 }
 

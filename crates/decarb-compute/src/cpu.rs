@@ -119,7 +119,9 @@ mod tests {
         assert!(backend.initialized);
 
         // Calling again should be idempotent
-        backend.initialize().expect("Second initialize should succeed");
+        backend
+            .initialize()
+            .expect("Second initialize should succeed");
         assert!(backend.initialized);
     }
 

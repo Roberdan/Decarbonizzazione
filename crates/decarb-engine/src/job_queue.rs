@@ -125,12 +125,9 @@ impl JobQueue {
 
         for pjob in jobs.into_iter() {
             let job = pjob.0;
-            
+
             // Check if all dependencies are completed
-            let deps_satisfied = job
-                .dependencies
-                .iter()
-                .all(|dep| completed.contains(dep));
+            let deps_satisfied = job.dependencies.iter().all(|dep| completed.contains(dep));
 
             if deps_satisfied && found_job.is_none() {
                 // This job is ready to run
@@ -149,7 +146,7 @@ impl JobQueue {
     pub async fn complete(&self, job_id: &str) {
         let mut completed = self.completed.lock().await;
         let mut in_progress = self.in_progress.lock().await;
-        
+
         in_progress.remove(job_id);
         completed.insert(job_id.to_string());
     }
@@ -181,4 +178,3 @@ pub struct QueueStats {
     pub in_progress: usize,
     pub completed: usize,
 }
-

@@ -1,9 +1,10 @@
+#![allow(deprecated)]
 //! Integration tests for decarb-cli binary
 //!
 //! Verifies CLI interface, commands, and help output.
 
-use assert_cmd::cargo::CommandCargoExt;
 use assert_cmd::assert::OutputAssertExt;
+use assert_cmd::cargo::CommandCargoExt;
 use predicates::prelude::*;
 use std::process::Command;
 

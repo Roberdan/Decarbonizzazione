@@ -57,9 +57,7 @@ where
             .map(|scenario| {
                 let orch = orchestrator.clone();
                 let cfg = config_clone.clone();
-                tokio::spawn(async move {
-                    orch.run_scenario(&scenario, &cfg).await
-                })
+                tokio::spawn(async move { orch.run_scenario(&scenario, &cfg).await })
             })
             .collect();
 
@@ -84,4 +82,3 @@ where
             .unwrap_or(1)
     }
 }
-

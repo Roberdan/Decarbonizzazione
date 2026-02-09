@@ -38,12 +38,10 @@ impl Default for TracerConfig {
 /// If `otlp_endpoint` is provided, exports to OTLP collector.
 /// Otherwise, falls back to stdout.
 pub fn init_tracer(config: TracerConfig) -> TelemetryResult<TracerProvider> {
-    let resource = Resource::default().merge(&Resource::new(vec![
-        opentelemetry::KeyValue::new(
-            opentelemetry_semantic_conventions::resource::SERVICE_NAME,
-            config.service_name.clone(),
-        ),
-    ]));
+    let resource = Resource::default().merge(&Resource::new(vec![opentelemetry::KeyValue::new(
+        opentelemetry_semantic_conventions::resource::SERVICE_NAME,
+        config.service_name.clone(),
+    )]));
 
     let tracer_provider = if let Some(endpoint) = config.otlp_endpoint {
         // Try OTLP exporter first
@@ -60,12 +58,15 @@ pub fn init_tracer(config: TracerConfig) -> TelemetryResult<TracerProvider> {
                     .with_id_generator(RandomIdGenerator::default())
                     .with_resource(resource.clone())
                     .build();
-                
+
                 tracing::info!("Tracer initialized with OTLP endpoint: {}", endpoint);
                 provider
             }
             Err(e) => {
-                tracing::warn!("Failed to create OTLP exporter ({}), falling back to stdout", e);
+                tracing::warn!(
+                    "Failed to create OTLP exporter ({}), falling back to stdout",
+                    e
+                );
                 create_stdout_tracer(resource, config.sample_ratio)
             }
         }
@@ -76,10 +77,10 @@ pub fn init_tracer(config: TracerConfig) -> TelemetryResult<TracerProvider> {
 
     // Set as global tracer provider
     let tracer = tracer_provider.tracer("decarb-platform");
-    
+
     // Initialize tracing subscriber
     let telemetry_layer = tracing_opentelemetry::layer().with_tracer(tracer);
-    
+
     tracing_subscriber::registry()
         .with(telemetry_layer)
         .with(tracing_subscriber::fmt::layer())
@@ -91,7 +92,7 @@ pub fn init_tracer(config: TracerConfig) -> TelemetryResult<TracerProvider> {
 
 fn create_stdout_tracer(resource: Resource, sample_ratio: f64) -> TracerProvider {
     let exporter = opentelemetry_stdout::SpanExporter::default();
-    
+
     TracerProvider::builder()
         .with_batch_exporter(exporter, opentelemetry_sdk::runtime::Tokio)
         .with_sampler(Sampler::TraceIdRatioBased(sample_ratio))
@@ -127,10 +128,13 @@ mod tests {
             sample_ratio: 0.5,
             timeout: Duration::from_secs(5),
         };
-        
+
         assert_eq!(config.service_name, "test-service");
         assert_eq!(config.sample_ratio, 0.5);
-        assert_eq!(config.otlp_endpoint, Some("http://localhost:4317".to_string()));
+        assert_eq!(
+            config.otlp_endpoint,
+            Some("http://localhost:4317".to_string())
+        );
     }
 
     #[test]
@@ -141,7 +145,7 @@ mod tests {
             sample_ratio: 0.5,
             timeout: Duration::from_secs(5),
         };
-        
+
         // Just test that the config is created correctly
         assert_eq!(config.service_name, "test");
         assert_eq!(config.sample_ratio, 0.5);

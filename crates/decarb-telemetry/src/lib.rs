@@ -47,7 +47,7 @@ mod tests {
     fn test_telemetry_error_display() {
         let err = TelemetryError::TracerInitError("test error".to_string());
         assert_eq!(err.to_string(), "Tracer init error: test error");
-        
+
         let err = TelemetryError::MeterInitError("meter error".to_string());
         assert_eq!(err.to_string(), "Meter init error: meter error");
     }

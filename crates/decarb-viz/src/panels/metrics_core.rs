@@ -8,7 +8,6 @@
 //! - Auto-refresh capability
 //! - Time range selector
 
-use egui::Ui;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
@@ -45,6 +44,7 @@ impl TimeRange {
 
 /// A single data point for metrics
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub(super) struct MetricPoint {
     timestamp: Instant,
     value: f64,
@@ -123,10 +123,10 @@ impl MetricsDashboard {
     /// Update metrics with new data
     pub fn update_metrics(&mut self, metrics: OTelMetrics) {
         let now = Instant::now();
-        
+
         // Update current metrics
         self.current_metrics = metrics.clone();
-        
+
         // Add to history
         self.sim_count_history.push_back(MetricPoint {
             timestamp: now,
@@ -144,7 +144,7 @@ impl MetricsDashboard {
             timestamp: now,
             value: metrics.cpu_percent,
         });
-        
+
         // Prune old data
         self.prune_old_data(now);
         self.last_refresh = Some(now);
@@ -153,7 +153,7 @@ impl MetricsDashboard {
     /// Remove data points older than selected time range
     fn prune_old_data(&mut self, now: Instant) {
         let cutoff = now - Duration::from_secs(self.time_range.duration_secs());
-        
+
         self.sim_count_history.retain(|p| p.timestamp >= cutoff);
         self.duration_history.retain(|p| p.timestamp >= cutoff);
         self.memory_history.retain(|p| p.timestamp >= cutoff);
@@ -198,4 +198,3 @@ impl MetricsDashboard {
         &self.current_metrics
     }
 }
-

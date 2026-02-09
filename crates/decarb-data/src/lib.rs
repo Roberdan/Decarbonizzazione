@@ -5,7 +5,7 @@
 
 pub mod source;
 
-pub use source::{DataSource, DataSourceError, DataRecord};
+pub use source::{DataRecord, DataSource, DataSourceError};
 
 #[cfg(test)]
 mod tests {

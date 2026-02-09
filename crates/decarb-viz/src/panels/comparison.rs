@@ -82,14 +82,14 @@ impl ComparisonPanel {
 
         let scenario_a = &self.scenarios[0];
         let scenario_b = &self.scenarios[1];
-        
+
         let min_len = scenario_a.emissions.len().min(scenario_b.emissions.len());
         let mut diffs = Vec::with_capacity(min_len);
-        
+
         for i in 0..min_len {
             diffs.push(scenario_b.emissions[i] - scenario_a.emissions[i]);
         }
-        
+
         diffs
     }
 
@@ -108,7 +108,10 @@ impl ComparisonPanel {
         }
 
         if !all_emissions.is_empty() {
-            let max = all_emissions.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+            let max = all_emissions
+                .iter()
+                .cloned()
+                .fold(f64::NEG_INFINITY, f64::max);
             let min = all_emissions.iter().cloned().fold(f64::INFINITY, f64::min);
             let sum: f64 = all_emissions.iter().sum();
             let avg = sum / all_emissions.len() as f64;
@@ -124,7 +127,7 @@ impl ComparisonPanel {
     /// Render the comparison panel UI
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("Scenario Comparison");
-        
+
         // View mode selector
         ui.horizontal(|ui| {
             ui.label("View Mode:");
@@ -163,7 +166,7 @@ impl ComparisonPanel {
     fn render_metrics_table(&self, ui: &mut egui::Ui) {
         ui.label("Comparison Metrics:");
         let metrics = self.get_comparison_metrics();
-        
+
         egui::Grid::new("metrics_grid")
             .striped(true)
             .show(ui, |ui| {

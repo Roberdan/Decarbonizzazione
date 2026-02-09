@@ -2,13 +2,7 @@
 //!
 //! Provides an HTTP /metrics endpoint exposing OpenTelemetry metrics in Prometheus format.
 
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::IntoResponse,
-    routing::get,
-    Router,
-};
+use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Router};
 use opentelemetry::metrics::{Counter, Gauge, Histogram};
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -31,7 +25,7 @@ impl PrometheusMetrics {
     /// Create new Prometheus metrics collector
     pub fn new() -> Self {
         let meter = opentelemetry::global::meter("decarb-platform");
-        
+
         let state = MetricsState {
             simulation_duration: meter
                 .f64_histogram("simulation_duration_seconds")
@@ -107,8 +101,7 @@ pub fn create_metrics_router(metrics: PrometheusMetrics) -> Router {
 async fn metrics_handler(State(_metrics): State<PrometheusMetrics>) -> impl IntoResponse {
     // For now, return a simple Prometheus-format response
     // In production, this would query the OpenTelemetry metrics and format them
-    let response = format!(
-        "# HELP simulation_duration_seconds Duration of simulation runs in seconds\n\
+    let response = "# HELP simulation_duration_seconds Duration of simulation runs in seconds\n\
          # TYPE simulation_duration_seconds histogram\n\
          # HELP scenarios_active Number of currently active scenarios\n\
          # TYPE scenarios_active gauge\n\
@@ -118,8 +111,8 @@ async fn metrics_handler(State(_metrics): State<PrometheusMetrics>) -> impl Into
          # TYPE cpu_utilization_percent gauge\n\
          # HELP memory_usage_bytes Memory usage in bytes\n\
          # TYPE memory_usage_bytes gauge\n"
-    );
-    
+        .to_string();
+
     (StatusCode::OK, response)
 }
 
@@ -187,12 +180,12 @@ mod tests {
             .unwrap();
 
         assert_eq!(response.status(), StatusCode::OK);
-        
+
         let body = axum::body::to_bytes(response.into_body(), usize::MAX)
             .await
             .unwrap();
         let body_str = String::from_utf8(body.to_vec()).unwrap();
-        
+
         // Verify Prometheus format
         assert!(body_str.contains("# HELP simulation_duration_seconds"));
         assert!(body_str.contains("# TYPE simulation_duration_seconds histogram"));
@@ -209,17 +202,17 @@ mod tests {
     #[tokio::test]
     async fn test_metrics_integration() {
         let metrics = PrometheusMetrics::new();
-        
+
         // Simulate some operations
         metrics.record_simulation_duration(1.23).await;
         metrics.set_scenarios_active(3).await;
         metrics.increment_scenarios_total().await;
         metrics.set_cpu_utilization(65).await;
         metrics.set_memory_usage(1024 * 1024 * 50).await;
-        
+
         // Create router and test endpoint
         let app = create_metrics_router(metrics);
-        
+
         let response = app
             .oneshot(
                 Request::builder()

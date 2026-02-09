@@ -64,4 +64,3 @@ mod tests {
         assert!(backend.is_available());
     }
 }
-

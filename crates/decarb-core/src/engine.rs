@@ -47,16 +47,16 @@ pub struct CostEstimate {
 }
 
 /// Trait for simulation engines that can execute decarbonization scenarios
-/// 
+///
 /// All methods are async to support both local and distributed execution.
 /// Implementations can be Python-based (OEMOF), Rust-native, or cloud-based.
 pub trait SimulationEngine: Send + Sync {
     /// Run a simulation scenario and return results
-    /// 
+    ///
     /// # Arguments
     /// * `scenario` - The scenario to simulate
     /// * `config` - Simulation configuration parameters
-    /// 
+    ///
     /// # Returns
     /// A future that resolves to the simulation results or an error
     fn run_scenario(
@@ -66,10 +66,10 @@ pub trait SimulationEngine: Send + Sync {
     ) -> Pin<Box<dyn Future<Output = EngineResult<SimulationResult>> + Send + '_>>;
 
     /// Validate a scenario without running the full simulation
-    /// 
+    ///
     /// # Arguments
     /// * `scenario` - The scenario to validate
-    /// 
+    ///
     /// # Returns
     /// A future that resolves to Ok(()) if valid, or an error describing validation issues
     fn validate_scenario(
@@ -78,11 +78,11 @@ pub trait SimulationEngine: Send + Sync {
     ) -> Pin<Box<dyn Future<Output = EngineResult<()>> + Send + '_>>;
 
     /// Estimate the computational cost of running a scenario
-    /// 
+    ///
     /// # Arguments
     /// * `scenario` - The scenario to estimate
     /// * `config` - Simulation configuration parameters
-    /// 
+    ///
     /// # Returns
     /// A future that resolves to cost estimates or an error
     fn estimate_cost(
@@ -91,4 +91,3 @@ pub trait SimulationEngine: Send + Sync {
         config: &SimulationConfig,
     ) -> Pin<Box<dyn Future<Output = EngineResult<CostEstimate>> + Send + '_>>;
 }
-

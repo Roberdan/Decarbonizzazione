@@ -28,13 +28,20 @@ impl ItalianGridEngine {
 
 impl SimulationEngine for ItalianGridEngine {
     fn run_scenario(
-        &self, scenario: &Scenario, _config: &SimulationConfig,
+        &self,
+        scenario: &Scenario,
+        _config: &SimulationConfig,
     ) -> Pin<Box<dyn Future<Output = EngineResult<SimulationResult>> + Send + '_>> {
         let years = (scenario.time_horizon.end_year - scenario.time_horizon.start_year) as f64;
         let n = scenario.energy_system.sources.len() as f64;
         let total_kwh = 30.0 * 1e9 * years;
-        let avg_ef: f64 = scenario.energy_system.sources.iter()
-            .map(|s| Self::ef(s)).sum::<f64>() / n;
+        let avg_ef: f64 = scenario
+            .energy_system
+            .sources
+            .iter()
+            .map(Self::ef)
+            .sum::<f64>()
+            / n;
         let emissions_kg = total_kwh * avg_ef;
         let cost = (emissions_kg / 1000.0) * 85.0;
         let mut meta = HashMap::new();
@@ -49,28 +56,55 @@ impl SimulationEngine for ItalianGridEngine {
             })
         })
     }
-    fn validate_scenario(&self, _s: &Scenario,
+    fn validate_scenario(
+        &self,
+        _s: &Scenario,
     ) -> Pin<Box<dyn Future<Output = EngineResult<()>> + Send + '_>> {
         Box::pin(async { Ok(()) })
     }
-    fn estimate_cost(&self, _s: &Scenario, _c: &SimulationConfig,
+    fn estimate_cost(
+        &self,
+        _s: &Scenario,
+        _c: &SimulationConfig,
     ) -> Pin<Box<dyn Future<Output = EngineResult<CostEstimate>> + Send + '_>> {
         Box::pin(async {
-            Ok(CostEstimate { cpu_seconds: 1.0, memory_mb: 32.0, wall_time_seconds: 1.0,
-                metadata: serde_json::json!({}) })
+            Ok(CostEstimate {
+                cpu_seconds: 1.0,
+                memory_mb: 32.0,
+                wall_time_seconds: 1.0,
+                metadata: serde_json::json!({}),
+            })
         })
     }
 }
 
 fn scenario(id: &str, name: &str, desc: &str, sources: Vec<EnergySource>) -> Scenario {
-    let efs = sources.iter().map(|s| EmissionFactor {
-        source: *s, kg_co2_per_kwh: ItalianGridEngine::ef(s),
-    }).collect();
+    let efs = sources
+        .iter()
+        .map(|s| EmissionFactor {
+            source: *s,
+            kg_co2_per_kwh: ItalianGridEngine::ef(s),
+        })
+        .collect();
     Scenario {
-        id: id.into(), name: name.into(), description: desc.into(),
-        time_horizon: TimeHorizon { start_year: 2024, end_year: 2050, time_step_hours: 8760 },
-        energy_system: EnergySystem { name: format!("{}-grid", id), sources, emission_factors: efs },
-        config: SimulationConfig { solver: "cbc".into(), optimize_emissions: true, optimize_costs: true },
+        id: id.into(),
+        name: name.into(),
+        description: desc.into(),
+        time_horizon: TimeHorizon {
+            start_year: 2024,
+            end_year: 2050,
+            time_step_hours: 8760,
+        },
+        energy_system: EnergySystem {
+            name: format!("{}-grid", id),
+            sources,
+            emission_factors: efs,
+        },
+        config: SimulationConfig {
+            solver: "cbc".into(),
+            optimize_emissions: true,
+            optimize_costs: true,
+        },
     }
 }
 
@@ -89,68 +123,120 @@ fn source_color(s: &EnergySource) -> &'static str {
 }
 
 fn generate_html(scenarios: &[(Scenario, SimulationResult)], baseline_emissions: f64) -> String {
-    let scenario_names: Vec<String> = scenarios.iter()
-        .map(|(s, _)| format!("\"{}\"", s.name)).collect();
-    let emissions: Vec<String> = scenarios.iter()
-        .map(|(_, r)| format!("{:.1}", r.total_emissions_kg_co2 / 1e9)).collect();
-    let costs: Vec<String> = scenarios.iter()
-        .map(|(_, r)| format!("{:.1}", r.total_cost_eur / 1e9)).collect();
-    let reductions: Vec<String> = scenarios.iter()
-        .map(|(_, r)| format!("{:.1}", (1.0 - r.total_emissions_kg_co2 / baseline_emissions) * 100.0)).collect();
+    let scenario_names: Vec<String> = scenarios
+        .iter()
+        .map(|(s, _)| format!("\"{}\"", s.name))
+        .collect();
+    let emissions: Vec<String> = scenarios
+        .iter()
+        .map(|(_, r)| format!("{:.1}", r.total_emissions_kg_co2 / 1e9))
+        .collect();
+    let costs: Vec<String> = scenarios
+        .iter()
+        .map(|(_, r)| format!("{:.1}", r.total_cost_eur / 1e9))
+        .collect();
+    let reductions: Vec<String> = scenarios
+        .iter()
+        .map(|(_, r)| {
+            format!(
+                "{:.1}",
+                (1.0 - r.total_emissions_kg_co2 / baseline_emissions) * 100.0
+            )
+        })
+        .collect();
 
     // Build energy mix data per scenario
     let mut mix_datasets = String::new();
     let all_sources = [
-        EnergySource::Solar, EnergySource::Wind, EnergySource::Hydro,
-        EnergySource::Nuclear, EnergySource::NaturalGas, EnergySource::Coal,
-        EnergySource::Biomass, EnergySource::Geothermal, EnergySource::Storage,
+        EnergySource::Solar,
+        EnergySource::Wind,
+        EnergySource::Hydro,
+        EnergySource::Nuclear,
+        EnergySource::NaturalGas,
+        EnergySource::Coal,
+        EnergySource::Biomass,
+        EnergySource::Geothermal,
+        EnergySource::Storage,
     ];
     for src in &all_sources {
-        let data: Vec<String> = scenarios.iter().map(|(s, _)| {
-            if s.energy_system.sources.contains(src) {
-                let share = 100.0 / s.energy_system.sources.len() as f64;
-                format!("{:.1}", share)
-            } else { "0".to_string() }
-        }).collect();
+        let data: Vec<String> = scenarios
+            .iter()
+            .map(|(s, _)| {
+                if s.energy_system.sources.contains(src) {
+                    let share = 100.0 / s.energy_system.sources.len() as f64;
+                    format!("{:.1}", share)
+                } else {
+                    "0".to_string()
+                }
+            })
+            .collect();
         mix_datasets.push_str(&format!(
             "{{ label: '{:?}', data: [{}], backgroundColor: '{}' }},\n",
-            src, data.join(","), source_color(src)
+            src,
+            data.join(","),
+            source_color(src)
         ));
     }
 
     // Emission factors for radar chart
-    let ef_labels: Vec<String> = all_sources.iter()
-        .map(|s| format!("\"{:?}\"", s)).collect();
-    let ef_values: Vec<String> = all_sources.iter()
-        .map(|s| format!("{:.3}", ItalianGridEngine::ef(s))).collect();
+    let ef_labels: Vec<String> = all_sources.iter().map(|s| format!("\"{:?}\"", s)).collect();
+    let ef_values: Vec<String> = all_sources
+        .iter()
+        .map(|s| format!("{:.3}", ItalianGridEngine::ef(s)))
+        .collect();
 
     // Yearly projection data (linear interpolation)
     let mut yearly_datasets = String::new();
     let colors = ["#ef4444", "#10b981", "#8b5cf6", "#f59e0b"];
     for (i, (s, r)) in scenarios.iter().enumerate() {
         let annual = r.total_emissions_kg_co2 / 1e9 / 26.0; // Mt per year avg
-        let start_annual = if i == 0 { annual } else { scenarios[0].1.total_emissions_kg_co2 / 1e9 / 26.0 };
-        let points: Vec<String> = (0..=26).map(|y| {
-            let t = y as f64 / 26.0;
-            let val = start_annual * (1.0 - t) + annual * t;
-            format!("{:.2}", val)
-        }).collect();
+        let start_annual = if i == 0 {
+            annual
+        } else {
+            scenarios[0].1.total_emissions_kg_co2 / 1e9 / 26.0
+        };
+        let points: Vec<String> = (0..=26)
+            .map(|y| {
+                let t = y as f64 / 26.0;
+                let val = start_annual * (1.0 - t) + annual * t;
+                format!("{:.2}", val)
+            })
+            .collect();
         yearly_datasets.push_str(&format!(
             "{{ label: '{}', data: [{}], borderColor: '{}', fill: false, tension: 0.3 }},\n",
-            s.name, points.join(","), colors[i % 4]
+            s.name,
+            points.join(","),
+            colors[i % 4]
         ));
     }
     let year_labels: Vec<String> = (2024..=2050).map(|y| format!("\"{}\"", y)).collect();
 
     // Cards data
-    let best_idx = scenarios.iter().enumerate()
-        .min_by(|(_, a), (_, b)| a.1.total_emissions_kg_co2.partial_cmp(&b.1.total_emissions_kg_co2).unwrap())
-        .map(|(i, _)| i).unwrap_or(0);
-    let worst_idx = scenarios.iter().enumerate()
-        .max_by(|(_, a), (_, b)| a.1.total_emissions_kg_co2.partial_cmp(&b.1.total_emissions_kg_co2).unwrap())
-        .map(|(i, _)| i).unwrap_or(0);
-    let total_saved_mt = (scenarios[worst_idx].1.total_emissions_kg_co2 - scenarios[best_idx].1.total_emissions_kg_co2) / 1e9;
-    let cost_saved_b = (scenarios[worst_idx].1.total_cost_eur - scenarios[best_idx].1.total_cost_eur) / 1e9;
+    let best_idx = scenarios
+        .iter()
+        .enumerate()
+        .min_by(|(_, a), (_, b)| {
+            a.1.total_emissions_kg_co2
+                .partial_cmp(&b.1.total_emissions_kg_co2)
+                .unwrap()
+        })
+        .map(|(i, _)| i)
+        .unwrap_or(0);
+    let worst_idx = scenarios
+        .iter()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| {
+            a.1.total_emissions_kg_co2
+                .partial_cmp(&b.1.total_emissions_kg_co2)
+                .unwrap()
+        })
+        .map(|(i, _)| i)
+        .unwrap_or(0);
+    let total_saved_mt = (scenarios[worst_idx].1.total_emissions_kg_co2
+        - scenarios[best_idx].1.total_emissions_kg_co2)
+        / 1e9;
+    let cost_saved_b =
+        (scenarios[worst_idx].1.total_cost_eur - scenarios[best_idx].1.total_cost_eur) / 1e9;
 
     format!(r#"<!DOCTYPE html>
 <html lang="it">
@@ -340,31 +426,81 @@ new Chart(document.getElementById('reductionChart'), {{
 #[tokio::main]
 async fn main() {
     let scenarios_def = vec![
-        scenario("BAU", "Business As Usual", "Mix attuale proiettato al 2050",
-            vec![EnergySource::NaturalGas, EnergySource::Solar, EnergySource::Wind, EnergySource::Hydro, EnergySource::Coal]),
-        scenario("GREEN", "Green Transition", "100% rinnovabili entro 2050",
-            vec![EnergySource::Solar, EnergySource::Wind, EnergySource::Hydro, EnergySource::Geothermal, EnergySource::Storage]),
-        scenario("NUCLEAR", "Nuclear Renaissance", "SMR nucleare + rinnovabili",
-            vec![EnergySource::Nuclear, EnergySource::Solar, EnergySource::Wind, EnergySource::Hydro]),
-        scenario("HYBRID", "Pragmatic Hybrid", "Gas come ponte + scale-up rinnovabili",
-            vec![EnergySource::NaturalGas, EnergySource::Solar, EnergySource::Wind, EnergySource::Hydro, EnergySource::Storage, EnergySource::Geothermal]),
+        scenario(
+            "BAU",
+            "Business As Usual",
+            "Mix attuale proiettato al 2050",
+            vec![
+                EnergySource::NaturalGas,
+                EnergySource::Solar,
+                EnergySource::Wind,
+                EnergySource::Hydro,
+                EnergySource::Coal,
+            ],
+        ),
+        scenario(
+            "GREEN",
+            "Green Transition",
+            "100% rinnovabili entro 2050",
+            vec![
+                EnergySource::Solar,
+                EnergySource::Wind,
+                EnergySource::Hydro,
+                EnergySource::Geothermal,
+                EnergySource::Storage,
+            ],
+        ),
+        scenario(
+            "NUCLEAR",
+            "Nuclear Renaissance",
+            "SMR nucleare + rinnovabili",
+            vec![
+                EnergySource::Nuclear,
+                EnergySource::Solar,
+                EnergySource::Wind,
+                EnergySource::Hydro,
+            ],
+        ),
+        scenario(
+            "HYBRID",
+            "Pragmatic Hybrid",
+            "Gas come ponte + scale-up rinnovabili",
+            vec![
+                EnergySource::NaturalGas,
+                EnergySource::Solar,
+                EnergySource::Wind,
+                EnergySource::Hydro,
+                EnergySource::Storage,
+                EnergySource::Geothermal,
+            ],
+        ),
     ];
 
     let engine = ItalianGridEngine;
-    let config = SimulationConfig { solver: "cbc".into(), optimize_emissions: true, optimize_costs: true };
+    let config = SimulationConfig {
+        solver: "cbc".into(),
+        optimize_emissions: true,
+        optimize_costs: true,
+    };
 
     println!("🔧 Running 4 scenarios...");
     let mut results: Vec<(Scenario, SimulationResult)> = Vec::new();
     for s in scenarios_def {
         let r = engine.run_scenario(&s, &config).await.unwrap();
-        println!("  ✓ {} — {:.1} Mt CO₂", s.name, r.total_emissions_kg_co2 / 1e9);
+        println!(
+            "  ✓ {} — {:.1} Mt CO₂",
+            s.name,
+            r.total_emissions_kg_co2 / 1e9
+        );
         results.push((s, r));
     }
 
     let baseline = results[0].1.total_emissions_kg_co2;
     let html = generate_html(&results, baseline);
 
-    let path = std::env::current_dir().unwrap().join("report_dashboard.html");
+    let path = std::env::current_dir()
+        .unwrap()
+        .join("report_dashboard.html");
     std::fs::write(&path, &html).unwrap();
     println!("\n📊 Dashboard generata: {}", path.display());
     println!("🌐 Apertura nel browser...");

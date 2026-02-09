@@ -1,8 +1,6 @@
 //! Python type bindings for DecarbPlatform core types
 
-use decarb_core::{
-    EnergySystem, Scenario, SimulationConfig, SimulationResult, TimeHorizon,
-};
+use decarb_core::{EnergySystem, Scenario, SimulationConfig, SimulationResult, TimeHorizon};
 use pyo3::prelude::*;
 use std::collections::HashMap;
 
@@ -193,11 +191,7 @@ pub struct PySimulationResult {
 #[pymethods]
 impl PySimulationResult {
     #[new]
-    fn new(
-        total_emissions_kg_co2: f64,
-        total_cost_eur: f64,
-        feasible: bool,
-    ) -> Self {
+    fn new(total_emissions_kg_co2: f64, total_cost_eur: f64, feasible: bool) -> Self {
         Self {
             inner: SimulationResult {
                 total_emissions_kg_co2,
@@ -238,4 +232,3 @@ impl PySimulationResult {
         &self.inner
     }
 }
-

@@ -75,7 +75,7 @@ impl EnergyMixChart {
         // Draw stacked bar
         let available_width = ui.available_width();
         let bar_height = 40.0;
-        
+
         ui.horizontal(|ui| {
             let (response, painter) = ui.allocate_painter(
                 egui::Vec2::new(available_width * 0.7, bar_height),
@@ -98,7 +98,7 @@ impl EnergyMixChart {
             for (i, source) in self.sources.iter().enumerate() {
                 let percentage = (source.capacity / total) as f32;
                 let segment_width = available_width * 0.7 * percentage;
-                
+
                 let segment_rect = egui::Rect::from_min_size(
                     egui::Pos2::new(x_offset, rect.top()),
                     egui::Vec2::new(segment_width, bar_height),

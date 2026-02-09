@@ -83,18 +83,21 @@ mod tests {
     fn test_simulation_result_creation() {
         let mut metadata = std::collections::HashMap::new();
         metadata.insert("solver_time_ms".to_string(), "123".to_string());
-        
+
         let result = SimulationResult {
             total_emissions_kg_co2: 1000.0,
             total_cost_eur: 5000.0,
             feasible: true,
             metadata,
         };
-        
+
         assert_eq!(result.total_emissions_kg_co2, 1000.0);
         assert_eq!(result.total_cost_eur, 5000.0);
         assert!(result.feasible);
-        assert_eq!(result.metadata.get("solver_time_ms"), Some(&"123".to_string()));
+        assert_eq!(
+            result.metadata.get("solver_time_ms"),
+            Some(&"123".to_string())
+        );
     }
 
     #[test]

@@ -116,11 +116,7 @@ impl TimeSeriesChart {
 
         plot.show(ui, |plot_ui| {
             for series in &self.series {
-                let points: PlotPoints = series
-                    .points
-                    .iter()
-                    .map(|p| [p.time, p.value])
-                    .collect();
+                let points: PlotPoints = series.points.iter().map(|p| [p.time, p.value]).collect();
 
                 let line = Line::new(points).name(&series.name);
                 plot_ui.line(line);
@@ -134,4 +130,3 @@ impl Default for TimeSeriesChart {
         Self::new("Time Series Chart")
     }
 }
-

@@ -206,7 +206,7 @@ impl ProgressPanel {
             ));
             ui.label(format!("Total Cost: {:.2} EUR", result.total_cost_eur));
             ui.label(format!("Feasible: {}", result.feasible));
-            
+
             if !result.metadata.is_empty() {
                 ui.add_space(5.0);
                 ui.label("Metadata:");
@@ -216,8 +216,10 @@ impl ProgressPanel {
             }
         } else if let Some(error) = &self.error {
             // Failed
-            ui.colored_label(egui::Color32::RED, format!("✗ Simulation Failed: {}", error));
+            ui.colored_label(
+                egui::Color32::RED,
+                format!("✗ Simulation Failed: {}", error),
+            );
         }
     }
 }
-

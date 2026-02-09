@@ -1,7 +1,5 @@
 use super::*;
 use egui::*;
-use std::collections::VecDeque;
-use std::time::Instant;
 
 impl MetricsDashboard {
     /// Render the dashboard UI
@@ -37,7 +35,10 @@ impl MetricsDashboard {
             cols[0].group(|ui| {
                 ui.heading("Simulations");
                 ui.label(format!("Count: {}", self.current_metrics.sim_count));
-                ui.label(format!("Avg Duration: {:.2}s", self.current_metrics.avg_duration_secs));
+                ui.label(format!(
+                    "Avg Duration: {:.2}s",
+                    self.current_metrics.avg_duration_secs
+                ));
                 ui.label(format!("History points: {}", self.sim_count_history.len()));
             });
 

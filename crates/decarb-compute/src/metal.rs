@@ -60,8 +60,7 @@ impl ComputeBackend for MetalBackend {
         {
             if let Some(ref device) = self.device {
                 let name = device.name().to_string();
-                let recommended_max_working_set_size =
-                    device.recommended_max_working_set_size();
+                let recommended_max_working_set_size = device.recommended_max_working_set_size();
 
                 BackendCapabilities {
                     name,

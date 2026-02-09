@@ -3,9 +3,7 @@
 //! The orchestrator accepts a SimulationEngine implementation and runs scenarios
 //! with comprehensive tracing using OpenTelemetry spans.
 
-use decarb_core::{
-    EngineResult, Scenario, SimulationConfig, SimulationEngine, SimulationResult,
-};
+use decarb_core::{EngineResult, Scenario, SimulationConfig, SimulationEngine, SimulationResult};
 use opentelemetry::trace::{Span, Tracer};
 use opentelemetry::KeyValue;
 use std::sync::Arc;
@@ -79,10 +77,8 @@ impl<T: Tracer> EngineOrchestrator<T> {
                     "result.emissions_kg_co2",
                     sim_result.total_emissions_kg_co2,
                 ));
-                exec_span.set_attribute(KeyValue::new(
-                    "result.cost_eur",
-                    sim_result.total_cost_eur,
-                ));
+                exec_span
+                    .set_attribute(KeyValue::new("result.cost_eur", sim_result.total_cost_eur));
                 exec_span.set_attribute(KeyValue::new(
                     "result.feasible",
                     sim_result.feasible.to_string(),
@@ -106,4 +102,3 @@ impl<T: Tracer> EngineOrchestrator<T> {
         simulation_result
     }
 }
-

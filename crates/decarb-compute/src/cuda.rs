@@ -53,7 +53,7 @@ impl ComputeBackend for CudaBackend {
         BackendCapabilities {
             name: format!("CUDA Device {}", self.device_id),
             backend_type: BackendType::Cuda,
-            compute_units: 0, // Would query actual SM count
+            compute_units: 0,      // Would query actual SM count
             total_memory_bytes: 0, // Would query actual GPU memory
             supports_f64: true,
             supports_async: true,

@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
 use decarb_viz::widgets::time_series::TimeSeries;
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ fn generate_time_series(name: &str, size: usize) -> TimeSeries {
 /// Benchmark frame render time for time series chart
 fn bench_frame_render(c: &mut Criterion) {
     let mut group = c.benchmark_group("frame_render");
-    
+
     // Test with different data sizes
     for size in [1_000, 10_000, 100_000] {
         group.bench_with_input(BenchmarkId::from_parameter(size), &size, |b, &s| {
@@ -26,14 +26,14 @@ fn bench_frame_render(c: &mut Criterion) {
             });
         });
     }
-    
+
     group.finish();
 }
 
 /// Benchmark chart update time when data changes
 fn bench_chart_update(c: &mut Criterion) {
     let mut group = c.benchmark_group("chart_update");
-    
+
     for size in [1_000, 10_000, 100_000] {
         group.bench_with_input(BenchmarkId::from_parameter(size), &size, |b, &s| {
             b.iter(|| {
@@ -42,14 +42,14 @@ fn bench_chart_update(c: &mut Criterion) {
             });
         });
     }
-    
+
     group.finish();
 }
 
 /// Benchmark data load time for large datasets
 fn bench_data_load(c: &mut Criterion) {
     let mut group = c.benchmark_group("data_load");
-    
+
     for size in [1_000, 10_000, 100_000] {
         group.bench_with_input(BenchmarkId::from_parameter(size), &size, |b, &s| {
             b.iter(|| {
@@ -63,7 +63,7 @@ fn bench_data_load(c: &mut Criterion) {
             });
         });
     }
-    
+
     group.finish();
 }
 
@@ -71,10 +71,10 @@ fn bench_data_load(c: &mut Criterion) {
 fn bench_full_pipeline(c: &mut Criterion) {
     let mut group = c.benchmark_group("full_pipeline");
     group.measurement_time(Duration::from_secs(10));
-    
+
     // Focus on 100K data points as per requirement
     let size = 100_000;
-    
+
     group.bench_function("100k_data_points", |b| {
         b.iter(|| {
             // Load and create time series with 100K points
@@ -82,7 +82,7 @@ fn bench_full_pipeline(c: &mut Criterion) {
             black_box(ts);
         });
     });
-    
+
     group.finish();
 }
 

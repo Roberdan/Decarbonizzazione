@@ -4,12 +4,12 @@
 //! energy flows, and optimization results.
 
 pub mod app;
-pub mod widgets;
 pub mod panels;
+pub mod widgets;
 
 pub use app::DecarbApp;
-pub use widgets::TimeSeriesChart;
 pub use panels::{ComparisonPanel, EnergyMixChart, MetricsDashboard, OTelMetrics, TimeRange};
+pub use widgets::TimeSeriesChart;
 
 #[cfg(test)]
 mod tests {

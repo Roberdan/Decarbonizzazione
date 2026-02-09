@@ -6,14 +6,15 @@
 pub mod comparison;
 pub mod energy_mix;
 pub mod launcher;
-pub mod progress;
 pub mod metrics_dashboard;
+pub mod progress;
 
 pub use comparison::ComparisonPanel;
+pub use comparison::{ScenarioData, ViewMode};
 pub use energy_mix::EnergyMixChart;
 pub use launcher::{LauncherPanel, SimulationProgress};
-pub use progress::{ProgressPanel, SimulationMetrics};
 pub use metrics_dashboard::{MetricsDashboard, OTelMetrics, TimeRange};
+pub use progress::{ProgressPanel, SimulationMetrics};
 
 #[cfg(test)]
 mod tests {
@@ -55,11 +56,11 @@ mod tests {
         let mut panel = ComparisonPanel::new();
         panel.add_scenario(ScenarioData::new("A", vec![100.0, 90.0]));
         panel.add_scenario(ScenarioData::new("B", vec![110.0, 95.0]));
-        
+
         let diffs = panel.calculate_diffs();
         assert_eq!(diffs.len(), 2); // One diff per time point
         assert!((diffs[0] - 10.0).abs() < 0.01); // 110-100 = 10
-        assert!((diffs[1] - 5.0).abs() < 0.01);  // 95-90 = 5
+        assert!((diffs[1] - 5.0).abs() < 0.01); // 95-90 = 5
     }
 
     #[test]
@@ -84,7 +85,7 @@ mod tests {
         let mut chart = EnergyMixChart::new("Mix");
         chart.add_source("Solar", 50.0);
         chart.add_source("Wind", 50.0);
-        
+
         let percentages = chart.get_percentages();
         assert_eq!(percentages.len(), 2);
         assert!((percentages[0].1 - 50.0).abs() < 0.01);
@@ -96,13 +97,10 @@ mod tests {
         let mut panel = ComparisonPanel::new();
         panel.add_scenario(ScenarioData::new("A", vec![100.0]));
         panel.add_scenario(ScenarioData::new("B", vec![90.0]));
-        
+
         let metrics = panel.get_comparison_metrics();
         assert!(metrics.contains_key("max_emissions"));
         assert!(metrics.contains_key("min_emissions"));
         assert!(metrics.contains_key("avg_emissions"));
     }
 }
-
-// Re-export types needed by tests
-pub use comparison::{ScenarioData, ViewMode};

@@ -71,4 +71,3 @@ where
         self.thread_pool_size
     }
 }
-

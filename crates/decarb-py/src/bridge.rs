@@ -1,6 +1,8 @@
 //! Bridge between Rust SimulationEngine trait and Python OemofEngine class
 
-use decarb_core::{EngineResult, Scenario, SimulationConfig, SimulationEngine, SimulationResult, CostEstimate};
+use decarb_core::{
+    CostEstimate, EngineResult, Scenario, SimulationConfig, SimulationEngine, SimulationResult,
+};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use std::future::Future;
@@ -29,7 +31,7 @@ impl SimulationEngine for PythonEngineAdapter {
         // Clone data before moving into async block to avoid lifetime issues
         let scenario = scenario.clone();
         let config = config.clone();
-        
+
         Box::pin(async move {
             Python::with_gil(|py| {
                 // Convert Rust types to Python
@@ -99,7 +101,7 @@ impl SimulationEngine for PythonEngineAdapter {
     ) -> Pin<Box<dyn Future<Output = EngineResult<()>> + Send + '_>> {
         // Clone data before moving into async block
         let scenario = scenario.clone();
-        
+
         Box::pin(async move {
             Python::with_gil(|py| {
                 let py_scenario = PyScenario::from_rust(scenario);
@@ -134,7 +136,7 @@ impl SimulationEngine for PythonEngineAdapter {
         // Clone data before moving into async block
         let scenario = scenario.clone();
         let config = config.clone();
-        
+
         Box::pin(async move {
             Python::with_gil(|py| {
                 let py_scenario = PyScenario::from_rust(scenario);
@@ -245,4 +247,3 @@ impl RustSimulationEngine {
         Self {}
     }
 }
-
