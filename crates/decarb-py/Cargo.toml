@@ -1,0 +1,21 @@
+[package]
+name = "decarb-py"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "decarb_py"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+decarb-core = { path = "../decarb-core" }
+pyo3 = { version = "0.22" }
+tokio = { version = "1.41", features = ["rt", "macros"] }
+serde_json = { workspace = true }

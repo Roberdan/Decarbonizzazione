@@ -1,0 +1,25 @@
+# Sample scenario for DecarbPlatform integration testing
+id: "scenario-integration-test-001"
+name: "Basic Integration Test Scenario"
+description: "A simple scenario for testing the complete simulation pipeline"
+
+time_horizon:
+  start_year: 2024
+  end_year: 2030
+  time_step_hours: 8760  # Annual timestep
+
+energy_system:
+  name: "TestGrid"
+  sources:
+    - Solar
+    - Wind
+  emission_factors:
+    - source: Solar
+      kg_co2_per_kwh: 0.05
+    - source: Wind
+      kg_co2_per_kwh: 0.01
+
+config:
+  solver: "mock"
+  optimize_emissions: true
+  optimize_costs: true
