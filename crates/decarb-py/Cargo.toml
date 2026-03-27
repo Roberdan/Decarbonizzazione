@@ -16,6 +16,6 @@ extension-module = ["pyo3/extension-module"]
 
 [dependencies]
 decarb-core = { path = "../decarb-core" }
-pyo3 = { version = "0.22" }
+pyo3 = { version = "0.24" }
 tokio = { version = "1.41", features = ["rt", "macros"] }
 serde_json = { workspace = true }
